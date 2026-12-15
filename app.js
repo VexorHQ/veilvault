@@ -14,8 +14,12 @@ function renderBids(){
     ?`<li><span class="who">${b.who}</span><span class="win">${fmt(b.amt)} cUSDT — winner, opened</span></li>`
     :`<li><span class="who">${b.who}</span><span class="redact"></span><span class="${tag}">${closed?"Sealed forever":"Sealed"}</span></li>`;
   $("bidList").innerHTML=bids.map(b=>row(b,"sealed-tag")).join("");
-  $("heroRows").innerHTML=bids.map(b=>row(b,"tag")).join("")
-    +`<li><span class="who">Reserve</span><span class="redact"></span><span class="tag tag-dim">Hidden</span></li>`;
+  $("heroRows").innerHTML=bids.map(b=>closed&&b.winner
+    ?`<tr><td>Sealed auction</td><td>${b.who}</td><td class="win">${fmt(b.amt)} cUSDT</td><td>Winning price</td><td class="win">Settled · opened</td></tr>`
+    :`<tr><td>Sealed auction</td><td>${b.who}</td><td><span class="redact"></span></td><td>Wallet · timing</td><td class="sealed-tag">${closed?"Sealed forever":"Sealed"}</td></tr>`).join("")
+    +`<tr><td>Sealed auction</td><td>Reserve</td><td><span class="redact"></span></td><td>—</td><td>Hidden</td></tr>`
+    +`<tr><td>WickShield</td><td>BNB/USDT stop</td><td><span class="redact"></span></td><td>TWAP</td><td class="sealed-tag">Armed</td></tr>`
+    +`<tr><td>OTC desk</td><td>Block RFQ</td><td><span class="redact"></span></td><td>Escrow</td><td>Awaiting match</td></tr>`;
   $("bidderCount").textContent=closed?bids.length+" bidders":bids.length+" sealed";
 }
 renderBids();
@@ -209,3 +213,32 @@ const timer=setInterval(()=>{
   const el=$("countdown");if(el)el.textContent=`${h}:${m}:${s}`;
   if(remain===0){clearInterval(timer);const pill=$("livePill");if(pill)pill.innerHTML="<i></i>Closed"}
 },1000);
+
+/* exchange tabs */
+document.querySelectorAll(".order-tabs button").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".order-tabs button").forEach(b=>{b.classList.toggle("on",b===btn);b.setAttribute("aria-selected",b===btn)});
+    ["auction","shield","otc","treasury"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
+  };
+});
+/* anchor links open the matching order tab */
+function openTabFromHash(){
+  const h=location.hash.slice(1);
+  const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury"};
+  if(map[h])document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
+}
+addEventListener("hashchange",openTabFromHash);openTabFromHash();
+/* live markets sidebar */
+async function loadMarkets(){
+  const syms=["BNBUSDT","BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","ADAUSDT","LINKUSDT"];
+  try{
+    const r=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms)));
+    if(!r.ok)throw new Error(r.status);
+    const raw=await r.json();const data=syms.map(sy=>raw.find(d=>d.symbol===sy)).filter(Boolean);
+    $("mktList").innerHTML=data.map(d=>{
+      const base=d.symbol.replace("USDT",""),chg=Number(d.priceChangePercent),px=Number(d.lastPrice);
+      return `<li class="${base==="BNB"?"on":""}"><b>${base}<span>/USDT</span></b><span class="p">${px>=100?px.toFixed(2):px.toFixed(4)}</span><span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${chg.toFixed(2)}%</span></li>`;
+    }).join("");
+  }catch(e){$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
+}
+loadMarkets();setInterval(loadMarkets,60000);
