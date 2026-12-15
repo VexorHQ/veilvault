@@ -1,0 +1,1 @@
+{"name":"veilvault-contracts","private":true,"dependencies":{"@fhevm/solidity":"0.14.9","@zama-fhe/sdk":"^3.9.2","encrypted-types":"^0.0.4","viem":"^2.58.13"}}

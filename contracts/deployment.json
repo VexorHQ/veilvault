@@ -1,0 +1,25 @@
+{
+  "chainId": 97,
+  "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+  "seller": "0x0e1BEfADAe94B73Aa053463e85682cD84A967830",
+  "txs": {
+    "deploy": "0x2c9f92dc8bddc51bcf6e4cfae13f535bd129650c10c6cad502d9de522a6946c7",
+    "fundBidder0": "0xeaaa35ee8d3892b6ae227e3f11f79af4b440c93ad97b055abdc0c3fa08e9cfd7",
+    "fundBidder1": "0x4625f68b0c5daa2303b1ce0a442d5eb02a162d3807778f31d0514ffa5a76a966",
+    "sealBid0": "0x5b48d01a8a56d74a80e8efa7b3a76d86c4081f5d1e240bcbbfca398a6ea09805",
+    "sealBid1": "0x3d9a1078b96de3fbe4b7b7a5e8eb37fba0c0b7914c5be639f44008d120df46d1",
+    "close": "0xead58274241fcd844d19c197447cc1e3af0688518c399f2180dd8f899462c783",
+    "settle": "0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986"
+  },
+  "auction": "0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c",
+  "deadline": 1797361077,
+  "bidders": [
+    "0xbedF5cAfC1D0166C4eeA5AA5668a2B4d0aFcDB4E",
+    "0x18C0F3d26055E19E81d8A3767C00F8E0EBe57001"
+  ],
+  "winnerIndex": "1",
+  "winningBid": "1200",
+  "winner": "0x18C0F3d26055E19E81d8A3767C00F8E0EBe57001",
+  "settled": true,
+  "winningBidOnChain": "1200"
+}
