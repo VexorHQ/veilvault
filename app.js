@@ -120,31 +120,67 @@ if(window.ethereum&&window.ethereum.on){
       :"Network changed away from BSC testnet (chain 97). Switch back to use the testnet contract.";
   });
 }
-/* Live BNB chart: real Binance public klines, TWAP = mean of 48 hourly closes */
+/* Live BNB terminal: real Binance OHLC klines + order-book depth */
 let liveTwap=null;
+const NS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+function renderCandles(candles){
+  const W=492,top=14,bottom=332;
+  const hi=Math.max(...candles.map(c=>c.h)),lo=Math.min(...candles.map(c=>c.l));
+  const pad=(hi-lo)*0.08||1,y=v=>top+(hi+pad-v)/(hi-lo+2*pad)*(bottom-top);
+  const grid=$("chartGrid"),labels=$("chartLabels"),g=$("candles");
+  grid.replaceChildren();labels.replaceChildren();g.replaceChildren();
+  [hi,(hi+lo)/2,lo].forEach(v=>{
+    grid.append(svgEl("line",{x1:0,x2:W,y1:y(v),y2:y(v),class:"grid"}));
+    const t=svgEl("text",{x:W+10,y:y(v)+4});t.textContent=v.toFixed(1);labels.append(t);
+  });
+  const step=W/candles.length,bw=Math.max(3,step*0.62);
+  candles.forEach((c,i)=>{
+    const x=i*step+step/2,up=c.c>=c.o;
+    g.append(svgEl("line",{x1:x,x2:x,y1:y(c.h),y2:y(c.l),class:up?"wick-up":"wick-down"}));
+    const y1=y(Math.max(c.o,c.c)),y2=y(Math.min(c.o,c.c));
+    g.append(svgEl("rect",{x:x-bw/2,y:y1,width:bw,height:Math.max(1.5,y2-y1),class:up?"candle-up":"candle-down"}));
+  });
+  const last=candles[candles.length-1].c,ll=$("lastPriceLine");
+  ll.setAttribute("y1",y(last));ll.setAttribute("y2",y(last));
+  const lt=svgEl("text",{x:W+10,y:y(last)+4});lt.textContent=last.toFixed(1);labels.append(lt);
+}
+function renderBook(bids,asks){
+  const rows=(list,cls)=>list.slice(0,8).map(([p,q])=>{
+    const max=Math.max(...list.slice(0,8).map(r=>Number(r[1])));
+    return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${Number(p).toFixed(2)}</span><span>${Number(q).toFixed(3)}</span></div>`;
+  }).join("");
+  $("obAsks").innerHTML=rows([...asks].reverse(),"ob-ask");
+  $("obBids").innerHTML=rows(bids,"ob-bid");
+  const bid=Number(bids[0][0]),ask=Number(asks[0][0]);
+  $("obMid").textContent=((bid+ask)/2).toFixed(2);
+  $("obSpread").textContent=`spread ${(ask-bid).toFixed(2)}`;
+}
 async function loadChart(){
   try{
-    let closes,src="live · Binance";
-    try{
-      const r=await fetch("https://data-api.binance.vision/api/v3/klines?symbol=BNBUSDT&interval=1h&limit=48");
-      if(!r.ok)throw new Error(r.status);
-      closes=(await r.json()).map(c=>Number(c[4]));
-    }catch(e){
-      const r=await fetch("https://api.coingecko.com/api/v3/coins/binancecoin/market_chart?vs_currency=usd&days=2");
-      if(!r.ok)throw new Error(r.status);
-      closes=(await r.json()).prices.slice(-48).map(p=>p[1]);src="live · CoinGecko";
-    }
-    const last=closes[closes.length-1];
+    const [kr,dr]=await Promise.all([
+      fetch("https://data-api.binance.vision/api/v3/klines?symbol=BNBUSDT&interval=1h&limit=48"),
+      fetch("https://data-api.binance.vision/api/v3/depth?symbol=BNBUSDT&limit=10")
+    ]);
+    if(!kr.ok)throw new Error(kr.status);
+    const raw=await kr.json();
+    const candles=raw.map(c=>({o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5]}));
+    const closes=candles.map(c=>c.c),last=closes[closes.length-1],c0=candles[candles.length-1];
     liveTwap=closes.reduce((a,b)=>a+b,0)/closes.length;
-    const min=Math.min(...closes),max=Math.max(...closes),pad=(max-min)*0.12||1;
-    const pts=closes.map((v,i)=>`${(i/(closes.length-1)*540+10).toFixed(1)},${(185-(v-min+pad)/(max-min+2*pad)*165).toFixed(1)}`).join(" ");
-    $("chartLine").setAttribute("points",pts);
-    const dot=$("chartDot"),lp=pts.split(" ").pop().split(",");
-    dot.setAttribute("cx",lp[0]);dot.setAttribute("cy",lp[1]);
-    const chg=(last/closes[0]-1)*100;
+    renderCandles(candles);
+    if(dr.ok){const d=await dr.json();renderBook(d.bids,d.asks)}
+    const chg=(last/candles[0].o-1)*100;
     $("twapDisplay").textContent=last.toFixed(2);
-    $("chartSrc").textContent=src;
-    $("chartMeta").textContent=`48h ${chg>=0?"+":""}${chg.toFixed(2)}% · TWAP ${liveTwap.toFixed(2)} · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+    $("twapDisplay").style.color=chg>=0?"#0ecb81":"#f6465d";
+    $("termChange").textContent=`48h ${chg>=0?"+":""}${chg.toFixed(2)}%`;
+    $("termChange").style.color=chg>=0?"#0ecb81":"#f6465d";
+    $("statHigh").textContent=Math.max(...candles.map(c=>c.h)).toFixed(2);
+    $("statLow").textContent=Math.min(...candles.map(c=>c.l)).toFixed(2);
+    $("statTwap").textContent=liveTwap.toFixed(2);
+    $("statVol").textContent=Math.round(candles.reduce((a,c)=>a+c.v,0)).toLocaleString()+" BNB";
+    $("ohlcLine").innerHTML=`1h&nbsp; O <b>${c0.o.toFixed(2)}</b>&nbsp; H <b>${c0.h.toFixed(2)}</b>&nbsp; L <b>${c0.l.toFixed(2)}</b>&nbsp; C <b>${c0.c.toFixed(2)}</b>`;
+    $("chartSrc").textContent="live · Binance";
+    $("chartMeta").textContent=`48 hourly candles · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
     if(!$("twap").dataset.touched)$("twap").value=liveTwap.toFixed(2);
     if(!$("stop").dataset.touched)$("stop").value=(last*0.95).toFixed(2);
   }catch(e){

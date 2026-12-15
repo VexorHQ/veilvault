@@ -85,9 +85,13 @@ input:disabled{color:var(--muted)}
 .win{font-weight:700}
 .chart-head,.chart-foot{display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--muted);font-weight:600}
 .chart-head strong{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.chart{width:100%;height:250px;margin:22px 0}
-.chart .grid{stroke:var(--line);stroke-width:1}.chart .line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.chart .dot{fill:var(--lime);stroke:var(--ink);stroke-width:2.5}
+.chart{width:100%;height:auto;display:block;margin:22px 0}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .candle-up{fill:#4d7c0f}.chart .candle-down{fill:#b42318}
+.chart .wick-up{stroke:#4d7c0f;stroke-width:1.4}.chart .wick-down{stroke:#b42318;stroke-width:1.4}
+.chart .last-line{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 5;opacity:.55}
+.chart .sealed-edge{stroke:#9CCB2E;stroke-width:1.5;stroke-dasharray:6 5}
+.chart text{font:600 12px Inter,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
 .sealed-zone{color:var(--ink)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .small{font-size:14.5px;color:var(--faint);margin-top:20px}
@@ -185,3 +189,40 @@ input:focus{outline:3px solid #7fb800;outline-offset:2px}
  .duo-card h2{font-size:34px}
 }
 .note a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+
+/* WickShield exchange terminal */
+.terminal{background:#0b0e11;border-color:#1e2329;color:#eaecef;padding:0;overflow:hidden;border-radius:24px;box-shadow:0 24px 64px rgba(11,14,17,.28);font-variant-numeric:tabular-nums}
+.term-top{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid #1e2329}
+.term-pair strong{font:700 24px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}.term-pair strong span{color:#848e9c;font-weight:600}
+.term-pair small,.term-last small{display:block;color:#848e9c;font-size:12px;margin-top:3px;font-weight:600}
+.term-last strong{font-size:24px;color:#0ecb81}
+.term-stats{display:flex;gap:24px;margin:0 0 0 auto;flex-wrap:wrap}
+.term-stats dt{color:#848e9c;font-size:11px;font-weight:600}.term-stats dd{margin:3px 0 0;font-size:14px;font-weight:700}
+.term-tools{display:flex;gap:6px;align-items:center;padding:10px 22px;border-bottom:1px solid #1e2329;color:#848e9c;font-size:13px;font-weight:700}
+.term-tools span{padding:6px 10px;border-radius:8px}.term-tools .on{background:#1e2329;color:#f0b90b}
+.term-live{margin-left:auto;color:#0ecb81!important;display:flex;align-items:center;gap:7px}.term-live i{width:8px;height:8px;border-radius:50%;background:#0ecb81}
+.term-main{display:grid;grid-template-columns:minmax(0,1fr) 190px}
+.term-chart{padding:14px 18px 18px;min-width:0}
+.ohlc-line{color:#848e9c;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ohlc-line b{color:#eaecef}
+.terminal .chart{margin:8px 0 4px}
+.terminal .chart .grid{stroke:#1e2329}
+.terminal .chart .candle-up{fill:#0ecb81}.terminal .chart .candle-down{fill:#f6465d}
+.terminal .chart .wick-up{stroke:#0ecb81}.terminal .chart .wick-down{stroke:#f6465d}
+.terminal .chart .last-line{stroke:#f0b90b;opacity:.8}
+.terminal .chart text{fill:#848e9c;font-size:12px}
+.terminal .sealed-band{fill:#161a1e}
+.terminal .sealed-edge{stroke:#f0b90b}
+.terminal .sealed-text{fill:#f0b90b!important;font-size:11px!important;letter-spacing:.08em}
+.terminal .chart-foot{color:#848e9c;font-size:12px}
+.orderbook{border-left:1px solid #1e2329;padding:14px 14px 18px;font-size:12.5px}
+.ob-head{display:flex;justify-content:space-between;color:#848e9c;font-weight:700;padding-bottom:10px}
+.ob-rows{display:grid;gap:2px}
+.ob-row{position:relative;display:flex;justify-content:space-between;padding:3px 6px;border-radius:4px;overflow:hidden}
+.ob-row i{position:absolute;right:0;top:0;bottom:0;opacity:.16}
+.ob-ask{color:#f6465d}.ob-ask i{background:#f6465d}.ob-bid{color:#0ecb81}.ob-bid i{background:#0ecb81}
+.ob-row span{position:relative;color:#eaecef}.ob-row span:first-child{color:inherit;font-weight:600}
+.ob-mid{display:flex;justify-content:space-between;align-items:baseline;padding:10px 6px;border-top:1px solid #1e2329;border-bottom:1px solid #1e2329;margin:8px 0}
+.ob-mid strong{font-size:17px}.ob-mid span{color:#848e9c;font-size:11px}
+.ob-note{color:#848e9c;font-size:11.5px;line-height:1.5;margin:12px 2px 0}
+@media(max-width:640px){.term-main{grid-template-columns:1fr}.orderbook{border-left:0;border-top:1px solid #1e2329}.term-stats{gap:16px;margin-left:0}.term-top{gap:16px}}
