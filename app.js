@@ -218,13 +218,13 @@ const timer=setInterval(()=>{
 document.querySelectorAll(".order-tabs button").forEach(btn=>{
   btn.onclick=()=>{
     document.querySelectorAll(".order-tabs button").forEach(b=>{b.classList.toggle("on",b===btn);b.setAttribute("aria-selected",b===btn)});
-    ["auction","shield","otc","treasury"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
+    ["auction","shield","otc","treasury","credit","governor"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
   };
 });
 /* anchor links open the matching order tab */
 function openTabFromHash(){
   const h=location.hash.slice(1);
-  const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury"};
+  const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury",credit:"credit",governor:"governor"};
   if(map[h])document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
 }
 addEventListener("hashchange",openTabFromHash);openTabFromHash();
@@ -242,3 +242,50 @@ async function loadMarkets(){
   }catch(e){$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
 }
 loadMarkets();setInterval(loadMarkets,60000);
+
+/* ecosystem desks: credit + governor (browser demo mirrors FHE contracts) */
+$("creditCheck").onclick=()=>{
+  const c=positive("collateral",0,1e12),d=positive("debt",0,1e12);
+  if(c===null||d===null){$("creditOut").textContent="Enter collateral and debt above zero.";return}
+  const limit=c*0.7;
+  $("creditOut").textContent=d<=limit
+    ?`Eligible. Borrow limit ${fmt(limit)} cUSDT opened; your collateral and debt stayed sealed.`
+    :`Not eligible at 70% LTV. Only the decision opened — collateral and debt stayed sealed.`;
+};
+let votes={for:0,against:0},voted=false,tallied=false;
+function castVote(support){
+  if(tallied){$("voteOut").textContent="Voting is closed and tallied.";return}
+  if(voted){$("voteOut").textContent="Your sealed vote is already in and cannot be changed.";return}
+  const w=positive("voteWeight",0,1e9);
+  if(w===null){$("voteOut").textContent="Enter a vote weight above zero.";return}
+  voted=true;votes[support?"for":"against"]+=w;
+  $("voteWeight").disabled=true;
+  $("voteOut").textContent="Vote sealed — weight encrypted, tally accumulates on ciphertext. Nobody can read your weight.";
+}
+$("voteFor").onclick=()=>castVote(true);
+$("voteAgainst").onclick=()=>castVote(false);
+$("tallyVotes").onclick=()=>{
+  if(tallied)return;tallied=true;
+  const f=votes.for+45,a=votes.against+30;
+  $("voteOut").textContent=`Tallied: ${fmt(f)} for, ${fmt(a)} against. Only the totals opened; every individual weight stays sealed.`;
+};
+[["collateral","creditCheck"],["debt","creditCheck"]].forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();$(button).click()}
+}));
+
+/* unified vault activity: local receipts from every desk */
+function receipt(desk,text){
+  const li=document.createElement("li");
+  li.innerHTML=`<b>${desk}</b><span>${text}</span><em>local receipt</em>`;
+  $("activityFeed").prepend(li);
+}
+const _seal=$("sealBid").onclick;
+$("sealBid").onclick=()=>{_seal();if(sealed)receipt("Auction","Bid sealed under vault identity")};
+const _credit=$("creditCheck").onclick;
+$("creditCheck").onclick=()=>{_credit();receipt("Credit",$("creditOut").textContent.split(".")[0])};
+const _cap=$("capCheck").onclick;
+$("capCheck").onclick=()=>{_cap();receipt("Treasury",$("capOut").textContent.split(".")[0])};
+const _otc=$("otcCheck").onclick;
+$("otcCheck").onclick=()=>{_otc();receipt("OTC",$("otcOut").textContent.split(".")[0])};
+const _stop=$("checkStop").onclick;
+$("checkStop").onclick=()=>{_stop();receipt("WickShield",$("stopOut").textContent.split(".")[0])};

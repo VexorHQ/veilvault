@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
-<meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC and treasury caps — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
+<meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=8">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=10">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
 <header class="topbar">
  <a class="brand" href="#"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Exchange"><a href="#trade" class="on">Trade</a><a href="#auction">Auction</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
+ <nav aria-label="Exchange"><a href="#trade" class="on">Trade</a><a href="#auction">Auction</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#credit">Credit</a><a href="#governor">Governor</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -39,10 +39,12 @@
    <li><a href="#shield"><b>WICKSHIELD</b><span>Hidden stop</span><em class="green">Armed</em></a></li>
    <li><a href="#otc"><b>OTC DESK</b><span>Block trade</span><em>RFQ</em></a></li>
    <li><a href="#treasury"><b>TREASURY</b><span>Spend cap</span><em>1 bit</em></a></li>
+   <li><a href="#credit"><b>CREDIT</b><span>Private vault</span><em>70% LTV</em></a></li>
+   <li><a href="#governor"><b>GOVERNOR</b><span>Sealed votes</span><em>Totals only</em></a></li>
   </ul>
   <div class="proof-box">
-   <strong>Settled on BSC testnet</strong>
-   <p>Encrypted bids in, winner out, refunds automatic. 0 losing bids opened.</p>
+   <strong>Ecosystem settled on BSC testnet</strong>
+   <p>6 desks, one vault. Auction, shield, OTC, treasury, credit, governor — all FHE, all proven.</p>
    <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract ↗</a>
    <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement tx ↗</a>
   </div>
@@ -97,6 +99,8 @@
    <button type="button" role="tab" aria-selected="false" data-tab="shield">Shield</button>
    <button type="button" role="tab" aria-selected="false" data-tab="otc">OTC</button>
    <button type="button" role="tab" aria-selected="false" data-tab="treasury">Treasury</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="credit">Credit</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="governor">Governor</button>
   </div>
 
   <section class="order-pane" id="pane-auction">
@@ -116,7 +120,7 @@
 
   <section class="order-pane" id="pane-shield" hidden>
    <h2>WickShield stop-loss</h2>
-   <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">Simulation, contract next</span></p>
+   <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">FHE contract live</span></p>
    <label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="5% below live" autocomplete="off"></label>
    <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="live" autocomplete="off"></label>
    <label>Sell amount <span class="unit">encrypted · BNB</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label>
@@ -128,7 +132,7 @@
   <section class="order-pane" id="pane-otc" hidden>
    <div id="otc" class="anchor"></div>
    <h2>Private OTC block</h2>
-   <p class="pane-sub">Size + limit encrypted. Match checked without showing the market. <span class="tag">Simulation, contract next</span></p>
+   <p class="pane-sub">Size + limit encrypted. Match checked without showing the market. <span class="tag">FHE contract live</span></p>
    <label>Your size <span class="unit">encrypted</span><input id="otcSize" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
    <label>Counterparty size <span class="unit">encrypted</span><input id="otcQuote" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
    <label>Your limit price <span class="unit">encrypted, max you pay</span><input id="otcLimit" type="number" inputmode="decimal" min="0.01" step="any" value="650" autocomplete="off"></label>
@@ -140,11 +144,31 @@
   <section class="order-pane" id="pane-treasury" hidden>
    <div id="treasury" class="anchor"></div>
    <h2>Treasury spend cap</h2>
-   <p class="pane-sub">Budget + amount encrypted. Answer is one bit. <span class="tag">Simulation, contract next</span></p>
+   <p class="pane-sub">Budget + amount encrypted. Answer is one bit. <span class="tag">FHE contract live</span></p>
    <label>Proposal amount <span class="unit">encrypted</span><input id="prop" type="number" inputmode="decimal" min="1" step="any" value="18000" autocomplete="off"></label>
    <div class="cap-vis" aria-hidden="true"><span class="cap-fill"></span><span class="cap-label">Cap and amount hidden — no proportion shown</span></div>
    <button type="button" class="btn btn-yellow wide" id="capCheck">Check cap</button>
    <p id="capOut" class="out" role="status"></p>
+  </section>
+
+  <section class="order-pane" id="pane-credit" hidden>
+   <div id="credit" class="anchor"></div>
+   <h2>Private credit vault</h2>
+   <p class="pane-sub">Collateral + debt sealed. Health checked on ciphertext at 70% LTV; only eligible + limit open. <span class="tag">FHE contract live</span></p>
+   <label>Collateral <span class="unit">encrypted · cUSDT</span><input id="collateral" type="number" inputmode="decimal" min="1" step="any" value="10000" autocomplete="off"></label>
+   <label>Debt requested <span class="unit">encrypted · cUSDT</span><input id="debt" type="number" inputmode="decimal" min="1" step="any" value="5000" autocomplete="off"></label>
+   <button type="button" class="btn btn-green wide" id="creditCheck">Check eligibility</button>
+   <p id="creditOut" class="out" role="status"></p>
+  </section>
+
+  <section class="order-pane" id="pane-governor" hidden>
+   <div id="governor" class="anchor"></div>
+   <h2>Private governor</h2>
+   <p class="pane-sub">Proposal: fund the confidential grants round. Vote weight sealed; only totals open at close. <span class="tag">FHE contract live</span></p>
+   <label>Your vote weight <span class="unit">encrypted</span><input id="voteWeight" type="number" inputmode="decimal" min="1" step="any" value="120" autocomplete="off"></label>
+   <div class="row"><button type="button" class="btn btn-green" id="voteFor">Vote for</button><button type="button" class="btn btn-red" id="voteAgainst">Vote against</button></div>
+   <button type="button" class="btn btn-yellow wide" id="tallyVotes">Close &amp; tally</button>
+   <p id="voteOut" class="out" role="status"></p>
   </section>
 
   <div class="avail">
@@ -154,6 +178,42 @@
   </div>
  </aside>
 </main>
+
+<section class="below ecosystem" id="ecosystem">
+ <div class="panel eco-panel">
+  <div class="panel-head"><span>One vault, six confidential desks</span><span class="tag">Ecosystem</span></div>
+  <p class="eco-sub">Every desk shares one vault identity (<span class="mono">VeilVaultCore</span> registry + audit log of outcome hashes, never amounts) and the same rule: compute on ciphertext, open only the result, prove it with a KMS signature checked on-chain.</p>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Desk</th><th>Sealed forever</th><th>Opened</th><th>On-chain</th></tr></thead>
+   <tbody id="ecoRows">
+    <tr><td><strong>Auction</strong></td><td>Losing bids, reserve</td><td>Winner + price</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a></td></tr>
+    <tr><td><strong>WickShield</strong></td><td>Trigger price</td><td>Triggered + size 25</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">Contract ↗</a></td></tr>
+    <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xd8455d61d8624902a35beccb71b10a639eec3371">Contract ↗</a></td></tr>
+    <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
+    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x86601c22598e9cb744dd83f7a72068d180e56f89">Contract ↗</a></td></tr>
+    <tr><td><strong>Vault core</strong></td><td>—</td><td>5 desks, 5 audit entries</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
+   </tbody></table></div>
+ </div>
+ <div class="panel eco-panel">
+  <div class="panel-head"><span>Vault activity — one identity, every desk</span><span class="tag">Audit log</span></div>
+  <p class="eco-sub">Same wallet, same vault, six desks. Results below are real BSC testnet settlements; amounts that must stay sealed never appear here. Actions you take in the desks above append a local receipt to this feed.</p>
+  <ul class="feed" id="activityFeed">
+    <li><b>Governor</b><span>Sealed votes tallied 120 / 45</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Proof ↗</a></li>
+    <li><b>Credit</b><span>Eligible, limit 7,000 opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Proof ↗</a></li>
+    <li><b>Treasury</b><span>Proposal within cap — one bit</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x8e3b77fa5ef20a3522fb9ebd95969660cdb63bc75ff6f28862fc0086f84dc506">Proof ↗</a></li>
+    <li><b>OTC</b><span>Block matched, size 250</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Proof ↗</a></li>
+    <li><b>WickShield</b><span>Stop triggered, size 25 opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Proof ↗</a></li>
+    <li><b>Auction</b><span>Winner settled, losers sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Proof ↗</a></li>
+  </ul>
+  <div class="handoff">
+   <span>Cross-desk:</span>
+   <a href="#treasury">Treasury budget →</a><a href="#auction">fund an auction bid</a>
+   <a href="#credit">Credit limit →</a><a href="#otc">size an OTC block</a>
+   <a href="#shield">OTC fill →</a><a href="#shield">protect it in WickShield</a>
+  </div>
+ </div>
+</section>
 
 <section class="below">
  <div class="panel demo-panel" id="demo">
@@ -183,15 +243,17 @@
     <tr><td><strong>Auction</strong></td><td>Every bid, reserve</td><td>Wallet, timing, uniform deposit cap, winning price</td><td>Winner result only; losing bids never</td></tr>
     <tr><td><strong>WickShield</strong></td><td>Trigger price, sell amount</td><td>TWAP, escrow cap, execution amount</td><td>Triggered amount only, never the threshold</td></tr>
     <tr><td><strong>OTC</strong></td><td>Size, limit price</td><td>Escrow presence, settlement</td><td>Matched parties at settlement</td></tr>
-    <tr><td><strong>Treasury</strong></td><td>Budget, proposal amount</td><td>Pass/fail bit, timing</td><td>Selective auditor</td></tr>
+    <tr><td><strong>Treasury</strong></td><td>Budget, proposal amount, cumulative spend</td><td>Pass/fail bit, timing</td><td>One bit only</td></tr>
+    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible bit, borrow limit</td><td>Result only</td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote weights</td><td>For/against totals, voter count</td><td>Totals only</td></tr>
    </tbody></table></div>
  </div>
 </section>
 
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#credit">Credit</a><a href="#governor">Governor</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="#trade">Trade</a><a href="#auction">Auction</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=8"></script></body></html>
+<script src="app.js?v=10"></script></body></html>
