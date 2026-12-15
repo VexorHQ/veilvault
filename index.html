@@ -1,14 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VeilVault — confidential finance on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC and treasury caps — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=3">
+<meta name="theme-color" content="#101210"><meta property="og:title" content="VeilVault — confidential finance on BNB Chain"><meta property="og:description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC and treasury caps — computed on ciphertext with Zama FHE."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></head>
 <body>
 <header class="top"><a class="brand" href="#"><img src="veil-logo-v3.svg" alt="" width="34" height="34"><span>VeilVault</span></a>
 <nav aria-label="Modules"><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#leakage">Leakage</a></nav>
 <span class="netpill"><i></i>BSC testnet</span>
-<button class="btn btn-gold" id="connect">Connect wallet</button></header>
+<button type="button" class="btn btn-gold" id="connect">Connect wallet</button></header>
 
 <main>
 <section class="hero">
@@ -17,11 +18,11 @@
   <h1>Trade on-chain<br>without showing<br>your hand.</h1>
   <p class="lede">Your bid, your stop price, your block size, your DAO cap — encrypted before they touch the chain. The contract computes on ciphertext and opens only the result it is allowed to open.</p>
   <div class="row"><a class="btn btn-dark big" href="#demo">Run the judge demo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="under" href="#leakage">What stays public?</a></div>
-  <p class="note" id="netnote">Already settled end-to-end on BSC testnet. <a href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract</a> · <a href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement transaction</a></p>
+  <p class="note" id="netnote">Already settled end-to-end on BSC testnet. <a rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract</a> · <a rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement transaction</a></p><p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
  </div>
  <aside class="ledger" aria-label="Sealed auction ledger example">
-  <div class="ledger-head"><div><strong>Sealed-bid auction</strong><span>DAO treasury allocation · cUSDT</span></div><span class="live"><i></i>Live</span></div>
-  <div class="ledger-meta"><div><span>Closes in</span><strong id="countdown">04:12:38</strong></div><div><span>Deposit cap</span><strong>5,000 cUSDT</strong></div><div><span>Bidders</span><strong>4 sealed</strong></div></div>
+  <div class="ledger-head"><div><strong>Sealed-bid auction</strong><span>DAO treasury allocation · cUSDT</span></div><span class="live" id="livePill"><i></i>Live</span></div>
+  <div class="ledger-meta"><div><span>Closes in</span><strong id="countdown">04:12:38</strong></div><div><span>Deposit cap</span><strong>5,000 cUSDT</strong></div><div><span>Bidders</span><strong id="bidderCount">3 sealed</strong></div></div>
   <ul class="ledger-rows">
    <li><span class="who">Bidder A</span><span class="redact" style="--w:118px"></span><span class="tag">Sealed</span></li>
    <li><span class="who">Bidder B</span><span class="redact" style="--w:86px"></span><span class="tag">Sealed</span></li>
@@ -37,7 +38,7 @@
  <div><strong>Settled on BSC testnet</strong><span>Encrypted bids in, winner out, refunds automatic</span></div>
  <div><strong>0 losing bids opened</strong><span>No reveal phase, no trusted auctioneer</span></div>
  <div><strong>1 bit, when 1 bit is enough</strong><span>Treasury cap answers pass or fail, nothing more</span></div>
- <a href="https://github.com/VexorHQ/veilvault">Read the code<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+ <a rel="noopener" href="https://github.com/VexorHQ/veilvault">Read the code<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
 </section>
 
 <section class="modules" aria-label="Modules">
@@ -50,9 +51,9 @@
 
 <section id="demo" class="demo">
  <div class="sec-head light"><h2>Judge demo.<br>Six steps, no wallet.</h2><p>Watch exactly what the public sees at each step — and what it never sees.</p></div>
- <div class="demo-bar"><span id="demoProgress"></span></div>
+ <div class="demo-bar" role="progressbar" aria-label="Judge demo progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="demoBar"><span id="demoProgress"></span></div>
  <ol class="steps" id="steps"></ol>
- <div class="row"><button class="btn btn-gold big" id="nextStep">Next step</button><button class="under light-under" id="resetDemo">Restart</button></div>
+ <div class="row"><button type="button" class="btn btn-gold big" id="nextStep">Next step</button><button type="button" class="under light-under" id="resetDemo">Restart</button></div>
  <p id="demoOut" class="demo-out" role="status" aria-live="polite">Public so far: nothing yet. Press next step.</p>
 </section>
 
@@ -62,34 +63,34 @@
  <ul class="ticks"><li>Uniform deposit — the escrow cannot leak your bid</li><li>Winner tracked with FHE comparisons, never decrypted mid-auction</li><li>Losing deposits refund automatically at settlement</li></ul></div>
  <div class="console">
   <div class="console-head"><strong>Place a sealed bid</strong><span class="tag">Simulation</span></div>
-  <label>Your bid <span class="unit">cUSDT</span><input id="bid" type="number" min="1" value="4200"></label>
-  <label>Uniform deposit cap <span class="unit">same for everyone</span><input value="5,000 cUSDT" disabled></label>
-  <button class="btn btn-dark wide" id="sealBid">Review &amp; seal bid</button>
+  <label>Your bid <span class="unit">cUSDT</span><input id="bid" type="number" inputmode="decimal" min="1" max="5000" step="any" value="4200" autocomplete="off"></label>
+  <label>Uniform deposit cap <span class="unit">same for everyone</span><input value="5,000 cUSDT" readonly aria-label="Uniform deposit cap, 5,000 cUSDT, same for everyone"></label>
+  <button type="button" class="btn btn-dark wide" id="sealBid">Review &amp; seal bid</button>
   <p id="bidOut" class="out" role="status"></p>
   <div class="console-head sub"><strong>Live bids</strong><span>amounts hidden</span></div>
   <ul class="bids" id="bidList"></ul>
-  <button class="btn btn-gold wide" id="closeAuction">Close auction &amp; settle</button>
+  <button type="button" class="btn btn-gold wide" id="closeAuction">Close auction &amp; settle</button>
   <p id="auctionOut" class="out" role="status"></p>
  </div>
 </section>
 
 <section id="shield" class="panel alt">
- <div class="chart-card" aria-hidden="true">
+ <div class="chart-card">
   <div class="chart-head"><span>BNB / USDT · TWAP</span><strong>648.10</strong></div>
-  <svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="none">
+  <svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="none" aria-hidden="true">
    <defs><pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#EFF7D8"/><line x1="0" y1="0" x2="0" y2="9" stroke="#9CCB2E" stroke-width="2"/></pattern></defs>
    <line x1="0" y1="65" x2="560" y2="65" class="grid"/><line x1="0" y1="130" x2="560" y2="130" class="grid"/><line x1="0" y1="195" x2="560" y2="195" class="grid"/>
    <rect x="0" y="196" width="560" height="64" fill="url(#hatch)" opacity=".92"/>
-   <polyline points="0,150 60,132 120,142 180,108 240,118 300,88 360,98 420,72 480,84 560,58" class="line"/>
-   <circle cx="560" cy="58" r="5" class="dot"/>
+   <polyline points="0,150 60,132 120,142 180,108 240,118 300,88 360,98 420,72 480,84 550,58" class="line"/>
+   <circle cx="550" cy="58" r="5" class="dot"/>
   </svg>
   <div class="chart-foot"><span>Public TWAP</span><span class="sealed-zone">Sealed zone — your trigger lives here, unreadable</span></div>
  </div>
  <div class="panel-copy"><p class="kicker">02 · WickShield</p><h2>A stop-loss<br>nobody can hunt.</h2>
  <p class="lede2">A public stop on a DEX is an invitation: push the price to the level, force the sale, buy cheap. WickShield encrypts the trigger and the size. FHE compares the public TWAP with your secret stop.</p>
- <div class="form-row"><label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" step="0.01" value="612.40"></label>
- <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" step="0.01" value="648.10"></label></div>
- <button class="btn btn-dark" id="checkStop">Check trigger</button>
+ <div class="form-row"><label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="612.40" autocomplete="off"></label>
+ <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="648.10" autocomplete="off"></label></div>
+ <button type="button" class="btn btn-dark" id="checkStop">Check trigger</button>
  <p id="stopOut" class="out" role="status"></p>
  <p class="small">Honest limit: FHE protects the condition, it does not guarantee timely execution. Keeper fee and slippage cap are set when arming.</p></div>
 </section>
@@ -97,15 +98,15 @@
 <section class="duo">
  <article id="otc" class="duo-card"><p class="kicker">03 · OTC</p><h2>Private block trade</h2>
  <p>Size and limit price encrypted. The contract checks for a match without showing your order to the market — a visible block moves the price before it fills.</p>
- <label>Your size <span class="unit">encrypted</span><input id="otcSize" type="number" value="250000"></label>
- <label>Counterparty quote <span class="unit">encrypted</span><input id="otcQuote" type="number" value="250000"></label>
- <button class="btn btn-dark wide" id="otcCheck">Check match</button><p id="otcOut" class="out" role="status"></p></article>
+ <label>Your size <span class="unit">encrypted</span><input id="otcSize" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
+ <label>Counterparty quote <span class="unit">encrypted</span><input id="otcQuote" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
+ <button type="button" class="btn btn-dark wide" id="otcCheck">Check match</button><p id="otcOut" class="out" role="status"></p></article>
 
  <article id="treasury" class="duo-card dark-card"><p class="kicker gold">04 · Treasury</p><h2>Spend cap, one bit</h2>
  <p>Budget and proposal amount encrypted. The contract answers within cap or not — without publishing either number. Proposal rate-limiting blunts the approval-oracle leak.</p>
- <label>Proposal amount <span class="unit">encrypted</span><input id="prop" type="number" value="18000"></label>
- <div class="cap-vis" aria-hidden="true"><span class="cap-fill"></span><span class="cap-label">Cap — amount hidden</span></div>
- <button class="btn btn-gold wide" id="capCheck">Check cap</button><p id="capOut" class="out" role="status"></p></article>
+ <label>Proposal amount <span class="unit">encrypted</span><input id="prop" type="number" inputmode="decimal" min="1" step="any" value="18000" autocomplete="off"></label>
+ <div class="cap-vis" aria-hidden="true"><span class="cap-fill"></span><span class="cap-label">Cap and amount hidden — no proportion shown</span></div>
+ <button type="button" class="btn btn-gold wide" id="capCheck">Check cap</button><p id="capOut" class="out" role="status"></p></article>
 </section>
 
 <section class="how">
@@ -119,7 +120,7 @@
 
 <section id="leakage" class="leak">
  <div class="sec-head"><h2>Leakage, stated plainly.</h2><p>Privacy claims should name their edges. Here is exactly what each module hides, shows, and who can open what.</p></div>
- <div class="table-wrap"><table><thead><tr><th>Module</th><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead><tbody>
+ <p class="table-hint">Scroll the table sideways on small screens.</p><div class="table-wrap" tabindex="0" aria-label="Leakage table, scrollable"><table><thead><tr><th>Module</th><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead><tbody>
  <tr><td><strong>Auction</strong></td><td>Every bid, reserve</td><td>Wallet, timing, uniform deposit cap, winning price</td><td>Winner result only; losing bids never</td></tr>
  <tr><td><strong>WickShield</strong></td><td>Trigger price, sell amount</td><td>TWAP, escrow cap, execution amount</td><td>Triggered amount only, never the threshold</td></tr>
  <tr><td><strong>OTC</strong></td><td>Size, limit price</td><td>Escrow presence, settlement</td><td>Matched parties at settlement</td></tr>
@@ -133,8 +134,8 @@
  <div class="foot-top"><img src="veil-logo-v3.svg" alt="" width="44" height="44"><p class="foot-word">VeilVault</p></div>
  <div class="foot-grid"><p>Confidential finance for people who already trade on-chain. Built for the BNB Chain Privacy Hackathon, Zama track.</p>
  <nav><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a></nav>
- <nav><a href="https://github.com/VexorHQ/veilvault">Repository</a><a href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract</a><a href="#leakage">Leakage model</a></nav></div>
+ <nav><a rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a><a rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract</a><a href="#leakage">Leakage model</a></nav></div>
  <p class="foot-note">Testnet only. Simulated liquidity is labelled where it appears. Nothing here is financial advice.</p>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="#auction">Auction</a><a href="#shield">Shield</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=3"></script></body></html>
+<script src="app.js?v=4"></script></body></html>
