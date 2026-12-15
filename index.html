@@ -2,7 +2,7 @@
 <title>VeilVault — confidential finance on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC and treasury caps — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#101210"><meta property="og:title" content="VeilVault — confidential finance on BNB Chain"><meta property="og:description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC and treasury caps — computed on ciphertext with Zama FHE."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-mobile.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=5">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></head>
 <body>
@@ -71,20 +71,20 @@
 
 <section id="shield" class="panel alt">
  <div class="chart-card">
-  <div class="chart-head"><span>BNB / USDT · TWAP</span><strong id="twapDisplay">648.10</strong></div>
-  <svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="none" aria-hidden="true">
+  <div class="chart-head"><span>BNB / USDT · <span id="chartSrc">loading live…</span></span><strong id="twapDisplay">—</strong></div>
+  <svg class="chart" viewBox="0 0 560 260" preserveAspectRatio="none" role="img" aria-label="Live BNB USDT price chart, last 48 hours">
    <defs><pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#EFF7D8"/><line x1="0" y1="0" x2="0" y2="9" stroke="#9CCB2E" stroke-width="2"/></pattern></defs>
    <line x1="0" y1="65" x2="560" y2="65" class="grid"/><line x1="0" y1="130" x2="560" y2="130" class="grid"/><line x1="0" y1="195" x2="560" y2="195" class="grid"/>
    <rect x="0" y="196" width="560" height="64" fill="url(#hatch)" opacity=".92"/>
-   <polyline points="0,150 60,132 120,142 180,108 240,118 300,88 360,98 420,72 480,84 550,58" class="line"/>
-   <circle cx="550" cy="58" r="5" class="dot"/>
+   <polyline id="chartLine" points="" class="line"/>
+   <circle id="chartDot" cx="550" cy="58" r="5" class="dot"/>
   </svg>
-  <div class="chart-foot"><span>Public TWAP</span><span class="sealed-zone">Sealed zone — your trigger lives here, unreadable</span></div>
+  <div class="chart-foot"><span id="chartMeta">48h · 1h candles</span><span class="sealed-zone">Sealed zone — your trigger lives here, unreadable</span></div>
  </div>
  <div class="panel-copy"><p class="kicker">02 · WickShield · <span class="sim-note">Simulation, contract next</span></p><h2>A stop-loss<br>nobody can hunt.</h2>
  <p class="lede2">A public stop on a DEX is an invitation: push the price to the level, force the sale, buy cheap. WickShield encrypts the trigger and the size. FHE compares the public TWAP with your secret stop.</p>
- <div class="form-row"><label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="612.40" autocomplete="off"></label>
- <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="648.10" autocomplete="off"></label>
+ <div class="form-row"><label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="5% below live" autocomplete="off"></label>
+ <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="live" autocomplete="off"></label>
  <label>Sell amount <span class="unit">encrypted</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label></div>
  <button type="button" class="btn btn-dark" id="checkStop">Check trigger</button>
  <p id="stopOut" class="out" role="status"></p>
@@ -136,4 +136,4 @@
  <p class="foot-note">Testnet only. Simulated liquidity is labelled where it appears. Nothing here is financial advice.</p>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="#auction">Auction</a><a href="#shield">Shield</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=5"></script></body></html>
+<script src="app.js?v=6"></script></body></html>

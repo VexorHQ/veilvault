@@ -120,11 +120,44 @@ if(window.ethereum&&window.ethereum.on){
       :"Network changed away from BSC testnet (chain 97). Switch back to use the testnet contract.";
   });
 }
-/* TWAP chart header follows the public TWAP input */
-$("twap").addEventListener("input",()=>{
+/* Live BNB chart: real Binance public klines, TWAP = mean of 48 hourly closes */
+let liveTwap=null;
+async function loadChart(){
+  try{
+    let closes,src="live · Binance";
+    try{
+      const r=await fetch("https://data-api.binance.vision/api/v3/klines?symbol=BNBUSDT&interval=1h&limit=48");
+      if(!r.ok)throw new Error(r.status);
+      closes=(await r.json()).map(c=>Number(c[4]));
+    }catch(e){
+      const r=await fetch("https://api.coingecko.com/api/v3/coins/binancecoin/market_chart?vs_currency=usd&days=2");
+      if(!r.ok)throw new Error(r.status);
+      closes=(await r.json()).prices.slice(-48).map(p=>p[1]);src="live · CoinGecko";
+    }
+    const last=closes[closes.length-1];
+    liveTwap=closes.reduce((a,b)=>a+b,0)/closes.length;
+    const min=Math.min(...closes),max=Math.max(...closes),pad=(max-min)*0.12||1;
+    const pts=closes.map((v,i)=>`${(i/(closes.length-1)*540+10).toFixed(1)},${(185-(v-min+pad)/(max-min+2*pad)*165).toFixed(1)}`).join(" ");
+    $("chartLine").setAttribute("points",pts);
+    const dot=$("chartDot"),lp=pts.split(" ").pop().split(",");
+    dot.setAttribute("cx",lp[0]);dot.setAttribute("cy",lp[1]);
+    const chg=(last/closes[0]-1)*100;
+    $("twapDisplay").textContent=last.toFixed(2);
+    $("chartSrc").textContent=src;
+    $("chartMeta").textContent=`48h ${chg>=0?"+":""}${chg.toFixed(2)}% · TWAP ${liveTwap.toFixed(2)} · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;
+    if(!$("twap").dataset.touched)$("twap").value=liveTwap.toFixed(2);
+    if(!$("stop").dataset.touched)$("stop").value=(last*0.95).toFixed(2);
+  }catch(e){
+    $("chartSrc").textContent="live feed unavailable";
+    $("chartMeta").textContent="Could not reach Binance public API — enter TWAP manually.";
+  }
+}
+loadChart();setInterval(loadChart,60000);
+$("twap").addEventListener("input",e=>{e.target.dataset.touched=1;
   const v=Number($("twap").value);
   $("twapDisplay").textContent=Number.isFinite(v)&&v>0?fmt(v):"—";
 });
+$("stop").addEventListener("input",e=>e.target.dataset.touched=1);
 /* Enter in a field runs that module's action */
 [["bid","sealBid"],["stop","checkStop"],["twap","checkStop"],["stopSize","checkStop"],["otcSize","otcCheck"],["otcQuote","otcCheck"],["otcLimit","otcCheck"],["otcPrice","otcCheck"],["prop","capCheck"]]
 .forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
