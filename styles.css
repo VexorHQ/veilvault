@@ -148,3 +148,40 @@ input[aria-invalid="true"]{border-color:#b3261e;background:#fdf1f0}
 .under{display:inline-flex;align-items:center;min-height:44px}
 .proof a{min-height:48px}
 @media(max-width:900px){.table-hint{display:block}.bottom{bottom:calc(14px + env(safe-area-inset-bottom))}.bottom a{display:flex;align-items:center;min-height:44px}body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
+
+/* deep-audit fixes v5 */
+.hero>*,.panel>*,.duo>*,.sec-head>*,.proof>*,.how-grid>*,.foot-grid>*,.mod>*{min-width:0}
+.redact{width:96px;flex:0 1 96px}
+.win{min-width:0;overflow-wrap:anywhere}
+.brand{min-height:44px}.top nav a{display:flex;align-items:center;min-height:44px}
+.note a{display:inline-block;padding:6px 0}
+.foot-grid nav a{display:flex;align-items:center;min-height:44px}
+.light-under{min-height:44px;padding:10px 4px}
+input:focus{outline:3px solid #7fb800;outline-offset:2px}
+.dark-card .unit{color:#a8ad9c}.foot-note{color:#9aa091}
+.sim-note{text-transform:none;letter-spacing:0}
+.chart-foot{flex-wrap:wrap}
+.cap-vis{height:auto;min-height:52px}.cap-label{position:relative;padding:14px 18px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:1100px) and (min-width:901px){
+ .hero{gap:36px}.proof{grid-template-columns:1fr 1fr;gap:26px}.proof a{justify-self:start}
+}
+@media(max-width:900px){
+ .top{width:calc(100% - 24px);margin:10px auto 0}
+ html{scroll-padding-bottom:104px}
+}
+@media(max-width:480px){
+ h1{font-size:44px}.kicker{letter-spacing:.09em}
+ .brand{font-size:17px;gap:8px}.brand img{width:30px;height:30px}
+ .top{padding:8px 8px 8px 14px;gap:10px}
+ .top .btn{padding:11px 16px;font-size:14px;white-space:nowrap}
+ .ledger,.console,.chart-card,.duo-card{padding:24px 20px}
+ .ledger-meta{padding:16px;gap:12px}.ledger-meta strong{font-size:17px}
+ .who{min-width:64px}.ledger-rows li,.bids li{gap:10px}
+ .tag,.sealed-tag{padding:6px 9px;font-size:12px}
+ .mod-secret{white-space:normal}
+ .bottom a{padding:11px 10px;font-size:13.5px}
+ .demo{padding:32px 20px}.proof{padding:28px 24px}
+ .duo-card h2{font-size:34px}
+}
+.note a{display:inline-flex;align-items:center;min-height:44px;padding:0}
