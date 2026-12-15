@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeilVault — confidential finance on BNB Chain</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet"></head>
+<body>
+<header class="top"><a class="brand" href="#"><img src="logo.svg" alt="" width="30" height="30">VeilVault</a>
+<nav><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#leakage">Leakage</a></nav>
+<button class="btn" id="connect">Connect wallet</button></header>
+<main>
+<section class="hero"><div>
+<h1>Trade and manage on-chain positions without exposing your financial instructions.</h1>
+<p class="lede">Private execution with public settlement proofs. Your bid, your stop price, your block size and your DAO cap stay encrypted — the contract computes on ciphertext with Zama FHE on BNB Smart Chain testnet.</p>
+<div class="row"><a class="btn big" href="#demo">Run the judge demo</a><a class="under" href="#leakage">What stays public?</a></div>
+<p class="note" id="netnote">Demo runs in your browser. Testnet deployment proof is in the repository README.</p>
+</div><aside class="seal-card" aria-label="Sealed bid example">
+<div class="seal"><span>Bid sealed</span></div>
+<p class="mono">euint64 · 0x8f3a…c41d</p>
+<p>Your bid is sealed. Nobody can read it — including us.</p>
+<p class="small">Only the winning result is opened. Losing bids stay sealed forever.</p>
+</aside></section>
+
+<section id="demo" class="panel"><h2>Judge demo — six steps, no wallet needed</h2>
+<ol class="steps" id="steps"></ol>
+<div class="row"><button class="btn" id="nextStep">Next step</button><button class="under btnlink" id="resetDemo">Restart</button></div>
+<div id="demoOut" role="status" aria-live="polite"></div></section>
+
+<section id="auction" class="panel"><h2>Sealed-bid auction</h2>
+<p>DAO treasury and procurement allocations. Open bids mean price wars, collusion and front-running. Here every bid is encrypted, escrowed at a uniform deposit cap that does not reveal the bid, and the contract picks the winner on ciphertext.</p>
+<div class="grid"><div><h3>Place a sealed bid</h3>
+<label>Your bid (cUSDT) <input id="bid" type="number" min="1" value="4200"></label>
+<label>Uniform deposit cap <input value="5,000 cUSDT" disabled></label>
+<button class="btn" id="sealBid">Review &amp; seal bid</button>
+<p id="bidOut" role="status"></p></div>
+<div><h3>Live bids — amounts hidden</h3><ul class="bids" id="bidList"></ul>
+<button class="btn" id="closeAuction">Close auction &amp; settle</button>
+<p id="auctionOut" role="status"></p></div></div></section>
+
+<section id="shield" class="panel"><h2>WickShield — a stop-loss nobody can hunt</h2>
+<p>A public stop on a DEX is an invitation: push the price to the level, force the sale, buy cheap. WickShield encrypts the trigger price and sell amount. FHE compares the public TWAP with your secret stop.</p>
+<label>Trigger price (encrypted) <input id="stop" type="number" step="0.01" value="612.40"></label>
+<label>Current TWAP (public) <input id="twap" type="number" step="0.01" value="648.10"></label>
+<button class="btn" id="checkStop">Check trigger</button>
+<p id="stopOut" role="status"></p>
+<p class="small">Honest limit: FHE protects the condition, it does not guarantee timely execution. Keeper fee and slippage cap are set when arming.</p></section>
+
+<section id="otc" class="panel"><h2>Private OTC block trade</h2>
+<p>Size and limit price encrypted. The contract checks for a match without showing your order to the market — a visible block moves the price before it fills.</p>
+<label>Your size (encrypted) <input id="otcSize" type="number" value="250000"></label>
+<label>Counterparty quote (encrypted) <input id="otcQuote" type="number" value="250000"></label>
+<button class="btn" id="otcCheck">Check match</button><p id="otcOut" role="status"></p></section>
+
+<section id="treasury" class="panel"><h2>Treasury spend cap</h2>
+<p>Budget and proposal amount encrypted. The contract answers one bit — within cap or not — without publishing either number. Proposal rate-limiting blunts the approval-oracle leak.</p>
+<label>Proposal amount (encrypted) <input id="prop" type="number" value="18000"></label>
+<button class="btn" id="capCheck">Check cap</button><p id="capOut" role="status"></p></section>
+
+<section id="leakage" class="panel"><h2>Leakage, stated plainly</h2>
+<table><thead><tr><th>Module</th><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead><tbody>
+<tr><td>Auction</td><td>Every bid, reserve</td><td>Wallet, timing, uniform deposit cap, winning price</td><td>Winner result only; losing bids never</td></tr>
+<tr><td>WickShield</td><td>Trigger price, sell amount</td><td>TWAP, escrow cap, execution amount</td><td>Triggered amount only, never the threshold</td></tr>
+<tr><td>OTC</td><td>Size, limit price</td><td>Escrow presence, settlement</td><td>Matched parties at settlement</td></tr>
+<tr><td>Treasury</td><td>Budget, proposal amount</td><td>Pass/fail bit, timing</td><td>Selective auditor</td></tr>
+</tbody></table>
+<p class="small">Why FHE and not commit–reveal? Commit–reveal forces every bidder back to reveal and opens every bid. A trusted auctioneer sees everything. FHE computes the winner with no reveal phase.</p></section>
+</main>
+<footer>VeilVault — BNB Chain Privacy Hackathon, Zama track. Testnet only, simulated liquidity is labelled. <a href="https://github.com/VexorHQ/veilvault">Repository</a></footer>
+<nav class="bottom"><a href="#auction">Auction</a><a href="#shield">Shield</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
+<script src="app.js?v=1"></script></body></html>
