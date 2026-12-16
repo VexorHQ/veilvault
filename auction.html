@@ -1,10 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://data-seed-prebsc-1-s1.bnbchain.org:8545; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sealed-Bid Auction — VeilVault Exchange</title>
 <meta name="description" content="Bid encrypted, winner computed on ciphertext, losing bids sealed forever. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Sealed-Bid Auction — VeilVault Exchange"><meta property="og:description" content="Bid encrypted, winner computed on ciphertext, losing bids sealed forever."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=26"><link rel="stylesheet" href="pages.css?v=26">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=27"><link rel="stylesheet" href="pages.css?v=27">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" data-font><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
 <a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
@@ -18,7 +18,7 @@
  <div class="tick-last"><strong class="yellow">Zama FHE</strong><small>euint64 · computed on ciphertext</small></div>
  <dl class="tick-stats">
   <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
-  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">0xf2ae…831c ↗</a></dd></div>
+  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">0xf2ae…831c ↗</a></dd></div>
   <div class="tick-hide"><dt>Status</dt><dd><span class="live"><i></i>FHE contract live</span></dd></div>
  </dl>
 </div>
@@ -64,8 +64,8 @@
   <div class="panel proof-box desk-proof">
    <strong>Proven on BSC testnet</strong>
    <p>Settlement tx — winner opened, losers sealed. Browser panel above is the demo mirror of the deployed FHE contract.</p>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">On-chain proof ↗</a>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a>
+   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">On-chain proof ↗</a>
+   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Other confidential desks</span><span class="tag">One vault</span></div>
@@ -75,8 +75,8 @@
 </main>
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="index.html">Trade</a><a href="auction.html" class="on">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="index.html">Trade</a><a href="auction.html" class="on">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html" class="on" aria-current="page">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="desk.js?v=26"></script></body></html>
+<script src="security.js?v=27"></script><script src="desk.js?v=27"></script></body></html>

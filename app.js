@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a);
 const bids=[{who:"Bidder A",amt:3900,w:104},{who:"Bidder B",amt:4650,w:76},{who:"Bidder C",amt:4100,w:128}];
 let sealed=false,closed=false,chartSymbol="BNBUSDT";
 function positive(id,min=0,max=Infinity){
@@ -113,7 +114,7 @@ $("connect").onclick=async()=>{
   btn.disabled=true;const label=btn.textContent;btn.textContent="Connecting…";
   try{
     const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
-    if(!accounts||!accounts[0])throw new Error("no account");
+    if(!accounts||!isAddr(accounts[0]))throw new Error("no account");
     let chain=await window.ethereum.request({method:"eth_chainId"});
     if(chain!=="0x61"){
       try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});
@@ -136,7 +137,7 @@ $("connect").onclick=async()=>{
 };
 if(window.ethereum&&window.ethereum.on){
   window.ethereum.on("accountsChanged",accs=>{
-    connectedAccount=accs&&accs[0]?accs[0]:null;
+    connectedAccount=accs&&isAddr(accs[0])?accs[0]:null;
     $("connect").textContent=connectedAccount?connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4):"Connect wallet";
     $("walletOut").textContent=connectedAccount?"Account switched in wallet.":"Wallet disconnected.";
   });
@@ -177,13 +178,21 @@ function renderCandles(candles){
   const lt=svgEl("text",{x:W+10,y:y(last)+4});lt.textContent=fmtAxis(last);labels.append(lt);
 }
 function renderBook(bids,asks){
+  bids=Array.isArray(bids)?bids:[];asks=Array.isArray(asks)?asks:[];
   if(!bids.length||!asks.length){$("obAsks").innerHTML='<p class="ob-empty">Order book unavailable right now.</p>';$("obBids").innerHTML="";$("obMid").textContent="—";$("obSpread").textContent="spread —";return}
-  const rows=(list,cls)=>list.slice(0,8).map(([p,q])=>{
-    const max=Math.max(...list.slice(0,8).map(r=>Number(r[1])));
-    return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${fmtPx(Number(p))}</span><span>${fmtQty(Number(q))}</span></div>`;
-  }).join("");
-  $("obAsks").innerHTML=rows(asks.slice(0,8).reverse(),"ob-ask"); /* best asks, not worst */
-  $("obBids").innerHTML=rows(bids,"ob-bid");
+  const clean=list=>list.filter(r=>Array.isArray(r)&&Number.isFinite(Number(r[0]))&&Number(r[0])>0&&Number.isFinite(Number(r[1]))&&Number(r[1])>=0).slice(0,8);
+  const rows=(list,cls)=>{
+    const max=Math.max(...list.map(r=>Number(r[1])),0);
+    return list.map(([p,q])=>{
+      const row=document.createElement("div");row.className="ob-row "+cls;
+      const bar=document.createElement("i");bar.style.width=(max>0?Number(q)/max*100:0).toFixed(0)+"%";
+      const ps=document.createElement("span");ps.textContent=fmtPx(Number(p));
+      const qs=document.createElement("span");qs.textContent=fmtQty(Number(q));
+      row.append(bar,ps,qs);return row;
+    });
+  };
+  $("obAsks").replaceChildren(...rows(clean(asks).reverse(),"ob-ask")); /* best asks, not worst */
+  $("obBids").replaceChildren(...rows(clean(bids),"ob-bid"));
   const bid=Number(bids[0][0]),ask=Number(asks[0][0]);
   $("obMid").textContent=fmtPx((bid+ask)/2);
   $("obSpread").textContent=`spread ${fmtPx(ask-bid)}`;
@@ -281,7 +290,9 @@ async function loadChart(opts){
     if(!kr.ok)throw new Error(kr.status);
     const raw=await kr.json();
     if(!Array.isArray(raw)||!raw.length)throw new Error("empty");
-    chartCandles=raw.map(c=>({t:c[0],o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5]}));
+    chartCandles=raw.map(c=>({t:+c[0],o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5]}))
+      .filter(c=>[c.t,c.o,c.h,c.l,c.c,c.v].every(Number.isFinite)&&c.c>0);
+    if(!chartCandles.length)throw new Error("bad klines");
     lastTick=chartCandles[chartCandles.length-1].c;
     renderCandles(chartCandles);
     if(dr&&dr.ok){const d=await dr.json();if(seq===chartSeq)renderBook(d.bids||[],d.asks||[])}
@@ -387,7 +398,7 @@ async function loadMarkets(){
   try{
     const r=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms)));
     if(!r.ok)throw new Error(r.status);
-    const raw=await r.json();const data=syms.map(sy=>raw.find(d=>d.symbol===sy)).filter(Boolean);
+    const raw=await r.json();const data=syms.map(sy=>raw.find(d=>d&&d.symbol===sy)).filter(d=>d&&Number.isFinite(Number(d.lastPrice))&&Number(d.lastPrice)>0&&Number.isFinite(Number(d.priceChangePercent)));
     if(!data.length)throw new Error("empty");
     $("mktList").innerHTML=data.map(d=>{
       const base=d.symbol.replace("USDT",""),chg=Number(d.priceChangePercent),px=Number(d.lastPrice);
@@ -475,7 +486,7 @@ function receipt(desk,text){
   const b=document.createElement("b");b.textContent=desk;
   const s=document.createElement("span");s.textContent=text;
   const em=document.createElement("em");em.textContent="local receipt";
-  li.append(b,s,em);$("activityFeed").prepend(li);try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Math.floor(Date.now()/3600000)*3600000});localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}
+  li.append(b,s,em);$("activityFeed").prepend(li);try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");const a=Array.isArray(raw)?raw:[];a.unshift({desk:String(desk).slice(0,40),text:String(text).slice(0,200),at:Math.floor(Date.now()/3600000)*3600000});localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}
 }
 const firstSentence=t=>t.split(". ")[0].replace(/\.$/,"");
 function wrapReceipt(id,desk,outId,text){

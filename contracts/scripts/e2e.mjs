@@ -38,7 +38,7 @@ console.log("seller", seller.address, "balance", formatEther(await pub.getBalanc
 // 1. Deploy
 const deadline = BigInt(Math.floor(Date.now() / 1000) + DEADLINE_SECS);
 const deployHash = await sellerWallet.deployContract({
-  abi: artifact.abi, bytecode: artifact.bytecode.object, args: [deadline, DEPOSIT],
+  abi: artifact.abi, bytecode: artifact.bytecode.object, args: [deadline, DEPOSIT, 5000n],
 });
 const deployReceipt = await pub.waitForTransactionReceipt({ hash: deployHash });
 const auction = deployReceipt.contractAddress;
@@ -100,6 +100,8 @@ const [winner, winningBid, settled] = await Promise.all([
 ]);
 proof.winner = winner; proof.settled = settled; proof.winningBidOnChain = String(winningBid);
 console.log("settled", settled, "winner", winner, "winningBid", winningBid.toString());
+await send("claimLoser", () => wallet(bidders[0]).writeContract({ address: auction, abi: artifact.abi, functionName: "claim" }));
+await send("claimSeller", () => sellerWallet.writeContract({ address: auction, abi: artifact.abi, functionName: "claim" }));
 console.log("loser balance after refund", formatEther(await pub.getBalance({ address: bidders[0].address })), "tBNB");
 writeFileSync(new URL("../deployment.json", import.meta.url), JSON.stringify(proof, null, 2));
 console.log("PROOF", JSON.stringify(proof, null, 2));

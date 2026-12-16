@@ -1,5 +1,6 @@
 /* VeilVault desk pages: same demo logic as the exchange home, guarded per page. */
 const $=id=>document.getElementById(id);
+const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a);
 const fmt=v=>v.toLocaleString("en-US",{maximumFractionDigits:6});
 function positive(id,min=0,max=Infinity){
   const el=$(id);if(!el)return null;
@@ -10,7 +11,7 @@ function positive(id,min=0,max=Infinity){
 }
 function on(id,fn){const e=$(id);if(e)e.onclick=fn}
 function receipt(desk,text){try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");
- const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Math.floor(Date.now()/3600000)*3600000});
+ const a=Array.isArray(raw)?raw:[];a.unshift({desk:String(desk).slice(0,40),text:String(text).slice(0,200),at:Math.floor(Date.now()/3600000)*3600000});
  localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}}
 function enter(input,button){const e=$(input);if(e)e.addEventListener("keydown",ev=>{
   if(ev.key==="Enter"){ev.preventDefault();const b=$(button);if(b)b.click()}})}
@@ -24,7 +25,7 @@ on("connect",async()=>{
   btn.disabled=true;const label=btn.textContent;btn.textContent="Connecting…";
   try{
     const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
-    if(!accounts||!accounts[0])throw new Error("no account");
+    if(!accounts||!isAddr(accounts[0]))throw new Error("no account");
     let chain=await window.ethereum.request({method:"eth_chainId"});
     if(chain!=="0x61"){
       try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});
@@ -93,7 +94,7 @@ if($("sealBid")){
 if($("checkStop")){
   fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=BNBUSDT")
     .then(r=>r.ok?r.json():null).then(d=>{
-      if(!d)return;const px=Number(d.price);if(!Number.isFinite(px))return;
+      if(!d)return;const px=Number(d.price);if(!Number.isFinite(px)||px<=0)return;
       if(!$("twap").dataset.touched)$("twap").value=px.toFixed(2);
       if(!$("stop").dataset.touched)$("stop").value=(px*0.95).toFixed(2);
     }).catch(()=>{/* manual entry still works */});
@@ -169,7 +170,7 @@ if($("voteFor")){
 
 if(window.ethereum&&window.ethereum.on){
   window.ethereum.on("accountsChanged",accs=>{
-    connectedAccount=accs&&accs[0]?accs[0]:null;
+    connectedAccount=accs&&isAddr(accs[0])?accs[0]:null;
     const b=$("connect");if(b)b.textContent=connectedAccount?connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4):"Connect wallet";
     const o=$("walletOut");if(o)o.textContent=connectedAccount?"Account switched in wallet.":"Wallet disconnected.";
   });

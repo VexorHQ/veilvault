@@ -22,10 +22,12 @@ contract VeilVaultAuction is ZamaBscConfig {
     address public immutable seller;
     uint256 public immutable deadline;
     uint256 public immutable depositCap;
+    uint64 public immutable maxBid;
 
     address[] public bidders;
     mapping(address => bool) public hasBid;
-    mapping(address => bool) public refunded;
+    mapping(address => uint256) public claimable;
+    bool private _claimLock;
 
     euint64 private _highestBid;
     euint8 private _winnerIndex;
@@ -40,13 +42,17 @@ contract VeilVaultAuction is ZamaBscConfig {
     event Closed(uint8 bidderCount);
     event Settled(address indexed winner, uint64 winningBid);
     event Refunded(address indexed bidder, uint256 amount);
+    event ClaimCredited(address indexed account, uint256 amount);
 
-    constructor(uint256 _deadline, uint256 _depositCap) {
+    constructor(uint256 _deadline, uint256 _depositCap, uint64 _maxBid) {
         require(_deadline > block.timestamp, "deadline in past");
+        require(_deadline <= block.timestamp + 365 days, "deadline too far");
         require(_depositCap > 0, "deposit required");
+        require(_maxBid > 0, "max bid required");
         seller = msg.sender;
         deadline = _deadline;
         depositCap = _depositCap;
+        maxBid = _maxBid;
     }
 
     /// @notice Submit a sealed bid. `encryptedBid` is an external euint64
@@ -54,10 +60,11 @@ contract VeilVaultAuction is ZamaBscConfig {
     function sealBid(externalEuint64 encryptedBid, bytes calldata inputProof) external payable {
         require(block.timestamp < deadline, "bidding closed");
         require(msg.value == depositCap, "uniform deposit only");
+        require(msg.sender != seller, "seller cannot bid");
         require(!hasBid[msg.sender], "one bid per bidder");
         require(bidders.length < MAX_BIDDERS, "auction full");
 
-        euint64 bid = FHE.fromExternal(encryptedBid, inputProof);
+        euint64 bid = FHE.min(FHE.fromExternal(encryptedBid, inputProof), FHE.asEuint64(maxBid));
         FHE.allowThis(bid);
         FHE.allow(bid, msg.sender);
 
@@ -112,16 +119,29 @@ contract VeilVaultAuction is ZamaBscConfig {
         winningBid = amount;
         emit Settled(winner, amount);
 
+        // Pull payments: a recipient that rejects ETH can never lock
+        // settlement or anyone else's refund (push-payment DoS).
         for (uint256 i = 0; i < bidders.length; i++) {
             address bidder = bidders[i];
-            if (bidder == winner || refunded[bidder]) continue;
-            refunded[bidder] = true;
-            (bool ok,) = bidder.call{value: depositCap}("");
-            require(ok, "refund failed");
-            emit Refunded(bidder, depositCap);
+            if (bidder == winner) continue;
+            claimable[bidder] += depositCap;
+            emit ClaimCredited(bidder, depositCap);
         }
-        (bool paid,) = seller.call{value: depositCap}("");
-        require(paid, "seller payment failed");
+        claimable[seller] += depositCap;
+        emit ClaimCredited(seller, depositCap);
+    }
+
+    /// @notice Withdraw credited refund / seller escrow. CEI + lock.
+    function claim() external {
+        require(!_claimLock, "reentrant");
+        uint256 amount = claimable[msg.sender];
+        require(amount > 0, "nothing to claim");
+        claimable[msg.sender] = 0;
+        _claimLock = true;
+        (bool ok,) = msg.sender.call{value: amount}("");
+        _claimLock = false;
+        require(ok, "claim failed");
+        emit Refunded(msg.sender, amount);
     }
 
     function bidderCount() external view returns (uint256) {

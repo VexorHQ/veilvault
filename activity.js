@@ -1,11 +1,12 @@
 const $=id=>document.getElementById(id);
+const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a);
 const load=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* sanitise stored data: a corrupt/foreign entry must never crash the page */
 let items=load("vv-activity").filter(x=>x&&typeof x==="object"&&typeof x.desk==="string"&&typeof x.text==="string")
-  .map(x=>({desk:x.desk.slice(0,40),text:x.text.slice(0,200),at:Number.isFinite(+x.at)?+x.at:Date.now()}));
+  .slice(0,100).map(x=>({desk:x.desk.slice(0,40),text:x.text.slice(0,200),at:Number.isFinite(+x.at)?+x.at:Date.now()}));
 let alerts=load("vv-alerts").filter(a=>a&&typeof a==="object"&&(a.dir==="below"||a.dir==="above")&&Number.isFinite(+a.px)&&+a.px>0)
-  .map(a=>({dir:a.dir,px:+a.px,hit:!!a.hit}));
+  .slice(0,50).map(a=>({dir:a.dir,px:+a.px,hit:!!a.hit}));
 let px=null;
 const save=()=>{try{localStorage.setItem("vv-alerts",JSON.stringify(alerts));localStorage.setItem("vv-activity",JSON.stringify(items))}catch(e){}};
 function render(){const q=($("q").value||"").toLowerCase();
@@ -24,6 +25,7 @@ $("addAlert").onclick=()=>{const v=Number($("alertPx").value);
  $("alertPx").setAttribute("aria-invalid","false");
  const dir=$("dir").value==="above"?"above":"below";
  if(alerts.some(a=>a.dir===dir&&a.px===v&&!a.hit)){$("alertOut").textContent="That alert is already armed.";return}
+ if(alerts.length>=50){$("alertOut").textContent="Alert limit reached (50). Delete one first.";return}
  alerts.push({dir,px:v,hit:false});save();renderAlerts();$("alertOut").textContent=`Alert armed: BNB ${dir} $${v.toFixed(2)}.`};
 $("alertPx").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addAlert").click()}});
 async function tick(){try{const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=BNBUSDT");
@@ -38,7 +40,7 @@ $("connect").onclick=async()=>{const btn=$("connect");
  if(!window.ethereum){$("walletOut").textContent="No wallet found in this browser.";return}
  btn.disabled=true;const label=btn.textContent;btn.textContent="Connecting…";
  try{const a=await window.ethereum.request({method:"eth_requestAccounts"});
-  if(!a||!a[0])throw new Error("no account");
+  if(!a||!isAddr(a[0]))throw new Error("no account");
   let chain=await window.ethereum.request({method:"eth_chainId"});
   if(chain!=="0x61"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});chain=await window.ethereum.request({method:"eth_chainId"})}
    catch(e){if(e&&e.code===4902){try{await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x61",chainName:"BNB Smart Chain Testnet",nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],blockExplorerUrls:["https://testnet.bscscan.com"]}]});chain=await window.ethereum.request({method:"eth_chainId"})}catch(_){}}}}
@@ -47,7 +49,7 @@ $("connect").onclick=async()=>{const btn=$("connect");
  }catch(e){btn.textContent=label;$("walletOut").textContent="Connection rejected — nothing was sent."}
  finally{btn.disabled=false}};
 if(window.ethereum&&window.ethereum.on){
- window.ethereum.on("accountsChanged",accs=>{connectedAccount=accs&&accs[0]?accs[0]:null;
+ window.ethereum.on("accountsChanged",accs=>{connectedAccount=accs&&isAddr(accs[0])?accs[0]:null;
   $("connect").textContent=connectedAccount?connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4):"Connect wallet";
   $("walletOut").textContent=connectedAccount?"Account switched in wallet.":"Wallet disconnected."});
  window.ethereum.on("chainChanged",chain=>{if(connectedAccount)$("walletOut").textContent=chain==="0x61"?"Connected on BSC testnet.":"Network changed away from BSC testnet (chain 97)."});

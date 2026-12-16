@@ -1,15 +1,15 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://data-seed-prebsc-1-s1.bnbchain.org:8545; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=26">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=27">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" data-font><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
 <a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
+ <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -49,8 +49,8 @@
   <div class="proof-box">
    <strong>Ecosystem settled on BSC testnet</strong>
    <p>9 desks, one vault. Six FHE-proven desks plus Limit, Yield and Invoice in demo.</p>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract ↗</a>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement tx ↗</a>
+   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract ↗</a>
+   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement tx ↗</a>
   </div>
  </aside>
 
@@ -228,28 +228,28 @@
   <div class="table-wrap"><table>
    <thead><tr><th>Desk</th><th>Sealed forever</th><th>Opened</th><th>On-chain</th></tr></thead>
    <tbody id="ecoRows">
-    <tr><td><strong>Auction</strong></td><td>Losing bids, reserve</td><td>Winner + price</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a></td></tr>
-    <tr><td><strong>WickShield</strong></td><td>Trigger price</td><td>Triggered + size 25</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">Contract ↗</a></td></tr>
-    <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xd8455d61d8624902a35beccb71b10a639eec3371">Contract ↗</a></td></tr>
-    <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
-    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
-    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a></td></tr>
+    <tr><td><strong>Auction</strong></td><td>Losing bids, reserve</td><td>Winner + price</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a></td></tr>
+    <tr><td><strong>WickShield</strong></td><td>Trigger price</td><td>Triggered + size 25</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">Contract ↗</a></td></tr>
+    <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xd8455d61d8624902a35beccb71b10a639eec3371">Contract ↗</a></td></tr>
+    <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
+    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a></td></tr>
     <tr><td><strong>Limit</strong></td><td>Limit price, size</td><td>Fill bit, size at execution</td><td>Demo · contract next</td></tr>
     <tr><td><strong>Yield</strong></td><td>Capital, weights, risk cap</td><td>One bit: within cap</td><td>Demo · contract next</td></tr>
     <tr><td><strong>Invoice</strong></td><td>Invoice amount, customer</td><td>Eligible bit, advance</td><td>Demo · contract next</td></tr>
-    <tr><td><strong>Vault core</strong></td><td>—</td><td>Registry, 6 audit entries</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
+    <tr><td><strong>Vault core</strong></td><td>—</td><td>Registry, 6 audit entries</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
    </tbody></table></div>
  </div>
  <div class="panel eco-panel">
   <div class="panel-head"><span>Vault activity — one identity, every desk</span><span class="tag">Audit log</span></div>
   <p class="eco-sub">Same wallet, same vault, nine desks. Results below are real BSC testnet settlements; amounts that must stay sealed never appear here. Actions you take in the desks above append a local receipt to this feed.</p>
   <ul class="feed" id="activityFeed">
-    <li><b>Governor</b><span>Sealed votes tallied 120 / 45</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Proof ↗</a></li>
-    <li><b>Credit</b><span>Eligible, limit 7,000 opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Proof ↗</a></li>
-    <li><b>Treasury</b><span>Proposal within cap — one bit</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x8e3b77fa5ef20a3522fb9ebd95969660cdb63bc75ff6f28862fc0086f84dc506">Proof ↗</a></li>
-    <li><b>OTC</b><span>Block matched, size 250</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Proof ↗</a></li>
-    <li><b>WickShield</b><span>Stop triggered, size 25 opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Proof ↗</a></li>
-    <li><b>Auction</b><span>Winner settled, losers sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Proof ↗</a></li>
+    <li><b>Governor</b><span>Sealed votes tallied 120 / 45</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Proof ↗</a></li>
+    <li><b>Credit</b><span>Eligible, limit 7,000 opened</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Proof ↗</a></li>
+    <li><b>Treasury</b><span>Proposal within cap — one bit</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x8e3b77fa5ef20a3522fb9ebd95969660cdb63bc75ff6f28862fc0086f84dc506">Proof ↗</a></li>
+    <li><b>OTC</b><span>Block matched, size 250</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Proof ↗</a></li>
+    <li><b>WickShield</b><span>Stop triggered, size 25 opened</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Proof ↗</a></li>
+    <li><b>Auction</b><span>Winner settled, losers sealed</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Proof ↗</a></li>
   </ul>
   <div class="handoff">
    <span>Cross-desk:</span>
@@ -296,8 +296,8 @@
 
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="app.js?v=26"></script></body></html>
+<script src="security.js?v=27"></script><script src="app.js?v=27"></script></body></html>

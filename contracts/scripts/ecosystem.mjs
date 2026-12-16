@@ -66,10 +66,10 @@ console.log("deployer", deployer.address, formatEther(await pub.getBalance({ add
 // 1. Core + desks, one vault identity
 const core = await deploy("core", "VeilVaultCore", ["VeilVault"]);
 const govDeadline = BigInt(Math.floor(Date.now() / 1000) + 300);
-const shield = await deploy("wickshield", "WickShield", [core.address]);
-const otc = await deploy("otc", "PrivateOTC", [core.address]);
+const shield = await deploy("wickshield", "WickShield", [core.address, deployer.address]);
+const otc = await deploy("otc", "PrivateOTC", [core.address, deployer.address, govDeadline + 3600n]);
 const treasury = await deploy("treasury", "TreasuryCap", [core.address]);
-const credit = await deploy("credit", "PrivateCredit", [core.address]);
+const credit = await deploy("credit", "PrivateCredit", [core.address, deployer.address]);
 const governor = await deploy("governor", "PrivateGovernor", [core.address, "Fund the confidential grants round", govDeadline]);
 for (const [id, d] of [["WICKSHIELD", shield], ["OTC", otc], ["TREASURY", treasury], ["CREDIT", credit], ["GOVERNOR", governor]]) {
   await send(`register:${id}`, () => dw.writeContract({

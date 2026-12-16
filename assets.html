@@ -1,10 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://data-seed-prebsc-1-s1.bnbchain.org:8545; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assets — VeilVault Exchange</title>
 <meta name="description" content="Your VeilVault assets: public tBNB beside sealed confidential balances and desk positions. Prices are public, amounts stay sealed. Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Assets — VeilVault Exchange"><meta property="og:description" content="Public prices, sealed amounts. Your assets across six confidential desks."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=26"><link rel="stylesheet" href="pages.css?v=26">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=27"><link rel="stylesheet" href="pages.css?v=27">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" data-font><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
 <a class="skip" href="#main">Skip to assets</a>
 <header class="topbar">
@@ -52,7 +52,7 @@
    <div class="action-row">
     <code class="mono addr-box" id="addrBox" hidden></code>
     <button type="button" class="btn btn-yellow" id="copyAddr" hidden>Copy address</button>
-    <a class="btn btn-ghost" id="faucetLink" target="_blank" rel="noopener" href="https://www.bnbchain.org/en/testnet-faucet" hidden>Get testnet tBNB ↗</a>
+    <a class="btn btn-ghost" id="faucetLink" target="_blank" rel="noopener noreferrer" href="https://www.bnbchain.org/en/testnet-faucet" hidden>Get testnet tBNB ↗</a>
    </div>
   </div>
   <p class="out" id="assetsOut" role="status" aria-live="polite"></p>
@@ -105,11 +105,11 @@
   <section class="panel" aria-label="Recent activity">
    <div class="panel-head"><span>Recent settlements</span><span class="tag">Proof, not your activity</span></div>
    <ul class="feed assets-feed">
-    <li><b>Auction</b><span>Settled · winning bid opened, losing bids sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Tx ↗</a></li>
-    <li><b>WickShield</b><span>Executed · size opened, trigger never opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Tx ↗</a></li>
-    <li><b>OTC</b><span>Settled · matched size opened, limits sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Tx ↗</a></li>
-    <li><b>Credit</b><span>Decided · eligible, collateral sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Tx ↗</a></li>
-    <li><b>Governor</b><span>Tally opened · individual weights sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Tx ↗</a></li>
+    <li><b>Auction</b><span>Settled · winning bid opened, losing bids sealed</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Tx ↗</a></li>
+    <li><b>WickShield</b><span>Executed · size opened, trigger never opened</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Tx ↗</a></li>
+    <li><b>OTC</b><span>Settled · matched size opened, limits sealed</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Tx ↗</a></li>
+    <li><b>Credit</b><span>Decided · eligible, collateral sealed</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Tx ↗</a></li>
+    <li><b>Governor</b><span>Tally opened · individual weights sealed</span><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Tx ↗</a></li>
    </ul>
   </section>
  </div>
@@ -121,8 +121,8 @@
 </main>
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html" class="on">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html" class="on">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html" class="on" aria-current="page">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="assets.js?v=26"></script></body></html>
+<script src="security.js?v=27"></script><script src="assets.js?v=27"></script></body></html>

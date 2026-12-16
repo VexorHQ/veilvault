@@ -32,7 +32,9 @@ contract VeilVaultCore {
     function registerDesk(bytes32 deskId, address desk) external {
         require(msg.sender == owner, "owner only");
         require(desk != address(0), "zero desk");
-        if (desks[deskId] == address(0)) deskIds.push(deskId);
+        require(deskId != bytes32(0), "zero desk id");
+        require(desks[deskId] == address(0), "desk already registered");
+        deskIds.push(deskId);
         desks[deskId] = desk;
         emit DeskRegistered(deskId, desk);
     }
@@ -57,6 +59,7 @@ abstract contract VeilDesk {
     bytes32 public immutable deskId;
 
     constructor(address _core, bytes32 _deskId) {
+        require(_core != address(0), "zero core");
         core = IVeilCore(_core);
         deskId = _deskId;
     }
@@ -73,6 +76,7 @@ abstract contract VeilDesk {
 ///         the threshold itself is never decryptable, so it cannot be hunted.
 contract WickShield is ZamaBscConfig, VeilDesk {
     address public immutable owner;
+    address public immutable keeper;
     euint64 private _trigger;
     euint64 private _size;
     ebool private _triggered;
@@ -87,15 +91,17 @@ contract WickShield is ZamaBscConfig, VeilDesk {
     event Checked(uint64 publicTwap);
     event Executed(bool triggered, uint64 size);
 
-    constructor(address _core) VeilDesk(_core, keccak256("WICKSHIELD")) {
+    constructor(address _core, address _keeper) VeilDesk(_core, keccak256("WICKSHIELD")) {
+        require(_keeper != address(0), "zero keeper");
         owner = msg.sender;
+        keeper = _keeper;
     }
 
     function arm(externalEuint64 encTrigger, externalEuint64 encSize, bytes calldata proof) external {
         require(msg.sender == owner, "owner only");
         require(!armed, "already armed");
-        _trigger = FHE.fromExternal(encTrigger, proof);
-        _size = FHE.fromExternal(encSize, proof);
+        _trigger = FHE.min(FHE.fromExternal(encTrigger, proof), FHE.asEuint64(1_000_000_000_000));
+        _size = FHE.min(FHE.fromExternal(encSize, proof), FHE.asEuint64(1_000_000_000_000));
         FHE.allowThis(_trigger);
         FHE.allowThis(_size);
         armed = true;
@@ -105,6 +111,11 @@ contract WickShield is ZamaBscConfig, VeilDesk {
     /// @notice Keeper check against a public TWAP. Result handles become
     ///         publicly decryptable; the trigger handle never does.
     function check(uint64 publicTwap) external {
+        // Only the designated keeper may submit the public TWAP: a
+        // permissionless check lets anyone force triggered/not with a
+        // fabricated price and permanently consume the one-shot check.
+        require(msg.sender == keeper, "keeper only");
+        require(publicTwap > 0, "zero twap");
         require(armed && !checked, "not armed or checked");
         checked = true;
         _triggered = FHE.le(FHE.asEuint64(publicTwap), _trigger);
@@ -140,7 +151,9 @@ contract WickShield is ZamaBscConfig, VeilDesk {
 ///         taker price is within maker limit, computed on ciphertext.
 ///         Only (matched, matchedSize) open; both limits stay sealed.
 contract PrivateOTC is ZamaBscConfig, VeilDesk {
-    address public maker;
+    address public immutable maker;
+    uint256 public immutable expiry;
+    bool public cancelled;
     address public taker;
     euint64 private _makerSize;
     euint64 private _makerLimit;
@@ -156,26 +169,39 @@ contract PrivateOTC is ZamaBscConfig, VeilDesk {
     event Answered(address indexed taker);
     event Settled(bool matched, uint64 size);
 
-    constructor(address _core) VeilDesk(_core, keccak256("OTC")) {}
+    constructor(address _core, address _maker, uint256 _expiry) VeilDesk(_core, keccak256("OTC")) {
+        require(_maker != address(0), "zero maker");
+        require(_expiry > block.timestamp && _expiry <= block.timestamp + 365 days, "bad expiry");
+        maker = _maker;
+        expiry = _expiry;
+    }
+
+    function cancel() external {
+        require(msg.sender == maker, "maker only");
+        require(!answered && !cancelled, "cannot cancel");
+        cancelled = true;
+    }
 
     function quote(externalEuint64 encSize, externalEuint64 encLimit, bytes calldata proof) external {
-        require(!quoted, "already quoted");
+        require(msg.sender == maker, "maker only");
+        require(!quoted && !cancelled, "already quoted or cancelled");
+        require(block.timestamp < expiry, "expired");
         quoted = true;
-        maker = msg.sender;
-        _makerSize = FHE.fromExternal(encSize, proof);
-        _makerLimit = FHE.fromExternal(encLimit, proof);
+        _makerSize = FHE.min(FHE.fromExternal(encSize, proof), FHE.asEuint64(1_000_000_000_000));
+        _makerLimit = FHE.min(FHE.fromExternal(encLimit, proof), FHE.asEuint64(1_000_000_000_000));
         FHE.allowThis(_makerSize);
         FHE.allowThis(_makerLimit);
         emit Quoted(msg.sender);
     }
 
     function answer(externalEuint64 encSize, externalEuint64 encPrice, bytes calldata proof) external {
-        require(quoted && !answered, "no quote or answered");
+        require(quoted && !answered && !cancelled, "no quote, answered or cancelled");
+        require(block.timestamp < expiry, "expired");
         require(msg.sender != maker, "maker cannot answer own quote");
         answered = true;
         taker = msg.sender;
-        euint64 takerSize = FHE.fromExternal(encSize, proof);
-        euint64 takerPrice = FHE.fromExternal(encPrice, proof);
+        euint64 takerSize = FHE.min(FHE.fromExternal(encSize, proof), FHE.asEuint64(1_000_000_000_000));
+        euint64 takerPrice = FHE.min(FHE.fromExternal(encPrice, proof), FHE.asEuint64(1_000_000_000_000));
         ebool sizeOk = FHE.ge(takerSize, _makerSize);
         ebool priceOk = FHE.le(takerPrice, _makerLimit);
         _matched = FHE.and(sizeOk, priceOk);
@@ -232,7 +258,7 @@ contract TreasuryCap is ZamaBscConfig, VeilDesk {
         require(msg.sender == admin, "admin only");
         require(!configured, "already configured");
         configured = true;
-        _cap = FHE.fromExternal(encCap, proof);
+        _cap = FHE.min(FHE.fromExternal(encCap, proof), FHE.asEuint64(1_000_000_000_000_000));
         _spent = FHE.asEuint64(0);
         FHE.allowThis(_cap);
         FHE.allowThis(_spent);
@@ -240,12 +266,18 @@ contract TreasuryCap is ZamaBscConfig, VeilDesk {
     }
 
     function propose(externalEuint64 encAmount, bytes calldata proof) external {
+        // Admin only: a permissionless propose lets anyone consume the
+        // one-shot check with a huge amount and brick the desk.
+        require(msg.sender == admin, "admin only");
         require(configured && !checked, "not configured or checked");
         checked = true;
         proposalCount++;
         euint64 amount = FHE.fromExternal(encAmount, proof);
-        euint64 newSpent = FHE.add(_spent, amount);
-        _within = FHE.le(newSpent, _cap);
+        // Overflow guard: amounts above the bound can never be "within",
+        // so a wrapped euint64 sum cannot fake headroom.
+        ebool amountBounded = FHE.le(amount, FHE.asEuint64(1_000_000_000_000_000));
+        euint64 newSpent = FHE.add(_spent, FHE.min(amount, FHE.asEuint64(1_000_000_000_000_000)));
+        _within = FHE.and(amountBounded, FHE.le(newSpent, _cap));
         _spent = FHE.select(_within, newSpent, _spent);
         FHE.allowThis(_within);
         FHE.allowThis(_spent);
@@ -263,8 +295,10 @@ contract TreasuryCap is ZamaBscConfig, VeilDesk {
         h[0] = FHE.toBytes32(_within);
         FHE.checkSignatures(h, cleartexts, proof);
         bool within = abi.decode(cleartexts, (bool));
-        decided = true;
         wasWithin = within;
+        // Reset for the next proposal cycle; cumulative _spent persists.
+        checked = false;
+        decided = false;
         _audit(keccak256(abi.encode("treasury", within)));
         emit Decided(within);
     }
@@ -274,7 +308,7 @@ contract TreasuryCap is ZamaBscConfig, VeilDesk {
 ///         (collateral * 70 >= debt * 100, i.e. 70% LTV) runs on
 ///         ciphertext; only (eligible, borrowLimit) open.
 contract PrivateCredit is ZamaBscConfig, VeilDesk {
-    address public borrower;
+    address public immutable borrower;
     ebool private _eligible;
     euint64 private _limit;
     bool public applied;
@@ -285,18 +319,22 @@ contract PrivateCredit is ZamaBscConfig, VeilDesk {
     event Applied(address indexed borrower);
     event Decided(bool eligible, uint64 limit);
 
-    constructor(address _core) VeilDesk(_core, keccak256("CREDIT")) {}
+    constructor(address _core, address _borrower) VeilDesk(_core, keccak256("CREDIT")) {
+        require(_borrower != address(0), "zero borrower");
+        borrower = _borrower;
+    }
 
     function applyForCredit(
         externalEuint64 encCollateral,
         externalEuint64 encDebt,
         bytes calldata proof
     ) external {
+        require(msg.sender == borrower, "borrower only");
         require(!applied, "already applied");
         applied = true;
-        borrower = msg.sender;
-        euint64 collateral = FHE.fromExternal(encCollateral, proof);
-        euint64 debt = FHE.fromExternal(encDebt, proof);
+        // Cap before multiplying: collateral*70 must never wrap euint64.
+        euint64 collateral = FHE.min(FHE.fromExternal(encCollateral, proof), FHE.asEuint64(1_000_000_000_000));
+        euint64 debt = FHE.min(FHE.fromExternal(encDebt, proof), FHE.asEuint64(1_000_000_000_000));
         euint64 maxDebt = FHE.mul(collateral, FHE.asEuint64(70));
         euint64 debtScaled = FHE.mul(debt, FHE.asEuint64(100));
         _eligible = FHE.ge(maxDebt, debtScaled);
@@ -350,7 +388,7 @@ contract PrivateGovernor is ZamaBscConfig, VeilDesk {
     constructor(address _core, string memory _proposal, uint256 _deadline)
         VeilDesk(_core, keccak256("GOVERNOR"))
     {
-        require(_deadline > block.timestamp, "deadline in past");
+        require(_deadline > block.timestamp && _deadline <= block.timestamp + 365 days, "bad deadline");
         creator = msg.sender;
         proposal = _proposal;
         deadline = _deadline;
@@ -365,11 +403,12 @@ contract PrivateGovernor is ZamaBscConfig, VeilDesk {
     ///        reveals neither how nor how much anyone voted
     function vote(externalEbool encSupport, externalEuint64 encWeight, bytes calldata proof) external {
         require(block.timestamp < deadline, "voting closed");
+        require(voterCount < 1000, "voter cap");
         require(!hasVoted[msg.sender], "already voted");
         hasVoted[msg.sender] = true;
         voterCount++;
         ebool isFor = FHE.fromExternal(encSupport, proof);
-        euint64 weight = FHE.fromExternal(encWeight, proof);
+        euint64 weight = FHE.min(FHE.fromExternal(encWeight, proof), FHE.asEuint64(1_000_000));
         _forVotes = FHE.add(_forVotes, FHE.select(isFor, weight, FHE.asEuint64(0)));
         _againstVotes = FHE.add(_againstVotes, FHE.select(isFor, FHE.asEuint64(0), weight));
         FHE.allowThis(_forVotes);

@@ -1,5 +1,6 @@
 /* VeilVault assets page: public price + tBNB live, confidential amounts sealed, never invented. */
 const $=id=>document.getElementById(id);
+const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a);
 const RPC="https://data-seed-prebsc-1-s1.bnbchain.org:8545";
 let account=null,sealed=true,bnbUsd=null,tbnbAmount=null;
 const short=a=>a.slice(0,6)+"…"+a.slice(-4);
@@ -50,7 +51,7 @@ async function readBalance(addr){
     body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_getBalance",params:[addr,"latest"]})});
   if(!r.ok)throw new Error("rpc");
   const j=await r.json();
-  if(!j.result)throw new Error("rpc");
+  if(typeof j.result!=="string"||!/^0x[0-9a-fA-F]+$/.test(j.result))throw new Error("rpc");
   const wei=BigInt(j.result);
   tbnbAmount=Number(wei)/1e18;
   const whole=wei/10n**18n, frac=(wei%10n**18n).toString().padStart(18,"0").slice(0,6).replace(/0+$/,"");
@@ -66,7 +67,7 @@ async function connectInner(out){
   if(!window.ethereum){out.textContent="No wallet found in this browser. Install a BSC wallet, or explore the desks — the judge demo needs no wallet.";return}
   try{
     const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
-    if(!accounts||!accounts[0]){out.textContent="Wallet returned no account.";return}
+    if(!accounts||!isAddr(accounts[0])){out.textContent="Wallet returned no account.";return}
     account=accounts[0];
     let chain=await window.ethereum.request({method:"eth_chainId"});
     if(chain!=="0x61"){
@@ -97,7 +98,7 @@ async function connectInner(out){
 $("connect").onclick=connect;
 if(window.ethereum&&window.ethereum.on){
   window.ethereum.on("accountsChanged",accs=>{
-    account=accs&&accs[0]?accs[0]:null;
+    account=accs&&isAddr(accs[0])?accs[0]:null;
     tbnbAmount=null;
     $("walletAddr").textContent=account?short(account):"Not connected";
     $("connect").textContent=account?short(account):"Connect wallet";
