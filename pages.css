@@ -1,0 +1,15 @@
+/* desk pages: one page per feature, same exchange terminal design */
+.desk-page{display:grid;grid-template-columns:360px minmax(0,1fr);gap:4px;padding:4px;align-items:start;max-width:1280px;margin:0 auto}
+.desk-form{position:sticky;top:56px}
+.desk-form .order-pane h1{font-size:19px}
+.desk-info{display:grid;gap:4px;min-width:0}
+.desk-steps{list-style:none;counter-reset:step;padding:6px 14px 12px;display:grid}
+.desk-steps li{counter-increment:step;position:relative;padding:9px 0 9px 38px;border-bottom:1px solid var(--line);color:var(--muted)}
+.desk-steps li:last-child{border-bottom:0}
+.desk-steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--line2);color:var(--yellow);font:600 12px "IBM Plex Mono",monospace;display:flex;align-items:center;justify-content:center}
+.desk-proof{border-top:0}
+.tick-link{color:var(--yellow)}
+@media(max-width:900px){
+ .desk-page{grid-template-columns:minmax(0,1fr)}
+ .desk-form{position:static;order:-1}
+}

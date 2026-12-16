@@ -159,7 +159,7 @@ footer nav{display:flex;gap:18px}footer nav a:hover{color:var(--text)}
  .how-grid{grid-template-columns:1fr}.how-grid>div{border-right:0;border-bottom:1px solid var(--line)}
  .table-hint{display:block}
  .tick-hide{display:none}
- .bottom{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);
+ .bottom{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);
   background:var(--panel2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .bottom a{text-align:center;padding:13px 4px;color:var(--muted);font-weight:600;min-height:48px}
  .bottom a:first-child{color:var(--yellow)}

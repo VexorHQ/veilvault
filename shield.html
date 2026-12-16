@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WickShield Stop-Loss — VeilVault Exchange</title>
+<meta name="description" content="A stop-loss nobody can hunt: trigger and size encrypted, TWAP public. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="WickShield Stop-Loss — VeilVault Exchange"><meta property="og:description" content="A stop-loss nobody can hunt: trigger and size encrypted, TWAP public."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=15"><link rel="stylesheet" href="pages.css?v=15">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
+<body>
+<header class="topbar">
+ <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html" class="on" aria-current="page">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="index.html#leakage">Leakage</a></nav>
+ <span class="netpill"><i></i>BSC testnet</span>
+ <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
+</header>
+<div class="tickerbar" aria-label="Desk status">
+ <div class="tick-pair"><strong>WickShield</strong><small>confidential desk</small></div>
+ <div class="tick-last"><strong class="yellow">Zama FHE</strong><small>euint64 · computed on ciphertext</small></div>
+ <dl class="tick-stats">
+  <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
+  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">0x6996…c111 ↗</a></dd></div>
+  <div class="tick-hide"><dt>Status</dt><dd><span class="live"><i></i>FHE contract live</span></dd></div>
+ </dl>
+</div>
+<p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
+<main class="desk-page">
+ <aside class="panel order-panel desk-form" aria-label="WickShield Stop-Loss panel">
+  <section class="order-pane" id="pane-shield" role="tabpanel">
+   <h1>WickShield stop-loss</h1>
+   <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">FHE contract live · browser demo</span></p>
+   <label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="5% below live" autocomplete="off"></label>
+   <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="live" autocomplete="off"></label>
+   <label>Sell amount <span class="unit" id="stopUnit">encrypted · BNB</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label>
+   <button type="button" class="btn btn-red wide" id="checkStop">Check trigger</button>
+   <p id="stopOut" class="out" role="status"></p>
+   <p class="small">Honest limit: FHE protects the condition, it does not guarantee timely execution.</p>
+  </section>
+  <div class="avail">
+   <div><span>Available</span><b>— cUSDT</b></div>
+   <div><span>Network</span><b>BSC testnet · 97</b></div>
+   <div><span>Proof</span><b class="yellow">KMS verified on-chain</b></div>
+  </div>
+ </aside>
+ <section class="desk-info">
+  <div class="panel">
+   <div class="panel-head"><span>How WickShield works</span><span class="tag">FHE</span></div>
+   <ol class="desk-steps"><li>Encrypt your trigger price and sell amount</li><li>Public TWAP is compared against your sealed trigger on ciphertext</li><li>Above the stop: nothing opens, hunters see only the TWAP</li><li>Crossed: triggered + size open for execution, threshold never does</li><li>Honest limit: FHE protects the condition, not execution timing</li></ol>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead>
+    <tbody><tr><td>Trigger price, sell amount</td><td>TWAP, escrow cap, execution amount</td><td>Triggered amount only, never the threshold</td></tr></tbody>
+   </table></div>
+  </div>
+  <div class="panel proof-box desk-proof">
+   <strong>Proven on BSC testnet</strong>
+   <p>WickShield contract — triggered, size 25 opened, trigger never. Browser panel above is the demo mirror of the deployed FHE contract.</p>
+   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">On-chain proof ↗</a>
+   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">Contract ↗</a>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Other confidential desks</span><span class="tag">One vault</span></div>
+   <ul class="desk-list"><li><a href="auction.html"><b>AUCTION</b><span>Bid encrypted, winner computed on ciphertext, losing bids sealed forever.</span><em>Open →</em></a></li><li><a href="otc.html"><b>OTC</b><span>Block size and limit encrypted</span><em>Open →</em></a></li><li><a href="treasury.html"><b>TREASURY</b><span>Budget and amount encrypted</span><em>Open →</em></a></li><li><a href="credit.html"><b>CREDIT</b><span>Collateral and debt sealed</span><em>Open →</em></a></li><li><a href="governor.html"><b>GOVERNOR</b><span>Vote weights sealed</span><em>Open →</em></a></li></ul>
+  </div>
+ </section>
+</main>
+<footer>
+ <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
+ <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html" class="on" aria-current="page">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
+</footer>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html" class="on">Shield</a><a href="otc.html">OTC</a><a href="credit.html">More</a></nav>
+<script src="desk.js?v=15"></script></body></html>

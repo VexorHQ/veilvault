@@ -2,13 +2,13 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=14">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=15">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
 <header class="topbar">
  <a class="brand" href="#"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Exchange"><a href="#trade" class="on">Trade</a><a href="#auction">Auction</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#credit">Credit</a><a href="#governor">Governor</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
+ <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -35,12 +35,12 @@
   <ul class="mkt-list" id="mktList"><li class="mkt-loading">Loading live pairs…</li></ul>
   <div class="panel-head sub"><span>Confidential desks</span></div>
   <ul class="desk-list">
-   <li><a href="#auction"><b>AUCTION</b><span>Sealed bid</span><em id="bidderCount">3 sealed</em></a></li>
-   <li><a href="#shield"><b>WICKSHIELD</b><span>Hidden stop</span><em class="green">Armed</em></a></li>
-   <li><a href="#otc"><b>OTC DESK</b><span>Block trade</span><em>RFQ</em></a></li>
-   <li><a href="#treasury"><b>TREASURY</b><span>Spend cap</span><em>1 bit</em></a></li>
-   <li><a href="#credit"><b>CREDIT</b><span>Private vault</span><em>70% LTV</em></a></li>
-   <li><a href="#governor"><b>GOVERNOR</b><span>Sealed votes</span><em>Totals only</em></a></li>
+   <li><a href="auction.html"><b>AUCTION</b><span>Sealed bid</span><em id="bidderCount">3 sealed</em></a></li>
+   <li><a href="shield.html"><b>WICKSHIELD</b><span>Hidden stop</span><em class="green">Armed</em></a></li>
+   <li><a href="otc.html"><b>OTC DESK</b><span>Block trade</span><em>RFQ</em></a></li>
+   <li><a href="treasury.html"><b>TREASURY</b><span>Spend cap</span><em>1 bit</em></a></li>
+   <li><a href="credit.html"><b>CREDIT</b><span>Private vault</span><em>70% LTV</em></a></li>
+   <li><a href="governor.html"><b>GOVERNOR</b><span>Sealed votes</span><em>Totals only</em></a></li>
   </ul>
   <div class="proof-box">
    <strong>Ecosystem settled on BSC testnet</strong>
@@ -209,9 +209,9 @@
   </ul>
   <div class="handoff">
    <span>Cross-desk:</span>
-   <a href="#treasury">Treasury budget →</a><a href="#auction">fund an auction bid</a>
-   <a href="#credit">Credit limit →</a><a href="#otc">size an OTC block</a>
-   <a href="#shield">OTC fill →</a><a href="#shield">protect it in WickShield</a>
+   <a href="treasury.html">Treasury budget →</a><a href="auction.html">fund an auction bid</a>
+   <a href="credit.html">Credit limit →</a><a href="otc.html">size an OTC block</a>
+   <a href="shield.html">OTC fill →</a><a href="shield.html">protect it in WickShield</a>
   </div>
  </div>
 </section>
@@ -252,8 +252,8 @@
 
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="#auction">Auction</a><a href="#shield">WickShield</a><a href="#otc">OTC</a><a href="#treasury">Treasury</a><a href="#credit">Credit</a><a href="#governor">Governor</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
-<nav class="bottom" aria-label="Mobile"><a href="#trade">Trade</a><a href="#auction">Auction</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=14"></script></body></html>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html">OTC</a><a href="credit.html">More</a></nav>
+<script src="app.js?v=15"></script></body></html>
