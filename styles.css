@@ -204,7 +204,8 @@ footer nav{flex-wrap:wrap}
 .pct-row button{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px 0;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;min-height:44px}
 .pct-row button:hover{border-color:var(--yellow);color:var(--text)}
 .pct-row button:disabled{opacity:.45;cursor:not-allowed}
-#connect{min-height:44px}
+#connect{min-height:44px;margin-left:auto;flex:none;white-space:nowrap}
+@media(max-width:900px){.topbar{padding:0 12px}.brand{flex:none}#connect{padding:0 14px}}
 @media(max-width:900px){.chart-tools{gap:10px}.chart-tools .tool{display:none}}
 
 
@@ -222,3 +223,4 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 
  .chart-foot{flex-direction:column;gap:2px}
 }
 @media(max-width:900px){.chart-tools{gap:6px}.tf{min-width:40px;padding:6px 4px}.chart-tools .tool-sep,.chart-tools>span.on{display:none}}
+@media(max-width:360px){.chart-tools{gap:2px;padding:9px 10px}.tf{min-width:36px}.chart-live{font-size:11px}}
