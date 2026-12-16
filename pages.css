@@ -106,3 +106,8 @@
 @media(max-width:520px){.proof-list b{flex-basis:100%}.activity-tools .btn{flex:1 1 0}}
 @media(max-width:520px){.activity-tools label{flex-basis:100%}}
 .eye-btn{min-height:44px}
+
+/* v21 JarvisAI: same quiet workspace on desk/wallet/assets/activity pages */
+.panel{border:1px solid #252c36;border-radius:8px;box-shadow:none}
+th,td{padding:14px 16px}
+@media(max-width:900px){th,td{padding:12px 10px}}

@@ -299,3 +299,30 @@ footer{max-width:1440px;margin:0 auto;padding:24px 20px 96px}
 .topbar nav a{min-height:44px}
 .tick-link{display:inline-flex;align-items:center;min-height:44px}
 footer nav a{padding:4px 8px}
+
+/* v21 JarvisAI design advice (gpt-6-astra, 16 Dec 2026): quieter connected
+   workspace, price as visual anchor, yellow restricted to primary action +
+   active underline, 48px desk selector, 64px bottom nav. Adapted: 6px
+   workspace gap instead of 1px so panels stay readable on mobile. */
+:root{--text:#edf1f7;--muted:#9aa7b8;--line:#252c36;--green:#2ec99a;--red:#f16f7d;--radius:8px;--shadow:none}
+body{font-size:14px;line-height:1.5}
+.exchange{gap:6px;padding:8px}.center{gap:6px}.below{gap:6px;padding:0 8px 8px}
+.panel{border:1px solid #252c36;border-radius:8px;box-shadow:none}
+.tick-last strong{font:600 28px/34px "IBM Plex Mono",monospace;letter-spacing:-.02em}
+.tick-pair strong{font-size:20px;line-height:28px;font-weight:600}
+.ob-row{font-size:12px;line-height:20px;padding-top:1px;padding-bottom:1px}
+.topbar nav a.on{color:var(--text);background:none;font-weight:700;box-shadow:inset 0 -2px var(--yellow);border-radius:0}
+.btn{border-radius:6px;min-height:44px}.btn.wide{border-radius:6px;min-height:50px}
+.btn-ghost{background:#1a2029;color:var(--text)}
+.order-tabs button{min-height:48px;border-radius:6px;background:#171d25;border:1px solid #344153}
+.order-tabs button.on{color:var(--yellow);background:#171d25;box-shadow:inset 0 -2px var(--yellow);font-weight:700}
+input{font-size:16px;line-height:24px;border-radius:6px}
+.privacy-boundary>div{border-radius:8px;padding:12px}
+th,td{padding:14px 16px}
+@media(max-width:900px){
+ .tick-last strong{font-size:24px;line-height:30px}
+ .exchange{padding:6px;gap:6px}.below{padding:0 6px 6px;gap:6px}
+ .bottom{min-height:64px;padding-bottom:env(safe-area-inset-bottom)}
+ .bottom a{font-size:12px;line-height:16px;min-height:56px}
+ th,td{padding:12px 10px}
+}
