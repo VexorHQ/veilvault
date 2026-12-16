@@ -270,6 +270,7 @@ contract TreasuryCap is ZamaBscConfig, VeilDesk {
         // one-shot check with a huge amount and brick the desk.
         require(msg.sender == admin, "admin only");
         require(configured && !checked, "not configured or checked");
+        require(proposalCount < 32, "proposal cap: bounds cap binary-search leakage");
         checked = true;
         proposalCount++;
         euint64 amount = FHE.fromExternal(encAmount, proof);
@@ -338,7 +339,19 @@ contract PrivateCredit is ZamaBscConfig, VeilDesk {
         euint64 maxDebt = FHE.mul(collateral, FHE.asEuint64(70));
         euint64 debtScaled = FHE.mul(debt, FHE.asEuint64(100));
         _eligible = FHE.ge(maxDebt, debtScaled);
-        _limit = FHE.select(_eligible, maxDebt, FHE.asEuint64(0)); // scaled x100 (FHE has no division); UI divides by 100
+        // Bucketed limit (scaled x100): opening the exact limit would let
+        // anyone back-compute collateral = limit / 0.7. Only the largest
+        // standard bucket at or below the true limit opens.
+        euint64 bucket = FHE.asEuint64(0);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(10_000)), FHE.asEuint64(10_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(50_000)), FHE.asEuint64(50_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(100_000)), FHE.asEuint64(100_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(500_000)), FHE.asEuint64(500_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(1_000_000)), FHE.asEuint64(1_000_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(2_500_000)), FHE.asEuint64(2_500_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(5_000_000)), FHE.asEuint64(5_000_000), bucket);
+        bucket = FHE.select(FHE.ge(maxDebt, FHE.asEuint64(10_000_000)), FHE.asEuint64(10_000_000), bucket);
+        _limit = FHE.select(_eligible, bucket, FHE.asEuint64(0));
         FHE.allowThis(_eligible);
         FHE.allowThis(_limit);
         FHE.makePubliclyDecryptable(_eligible);
@@ -419,6 +432,9 @@ contract PrivateGovernor is ZamaBscConfig, VeilDesk {
     function close() external {
         require(block.timestamp >= deadline, "too early");
         require(!closed, "already closed");
+        // Minimum anonymity set: with 1-2 voters, totals reveal the other
+        // voter's weight/direction to each participant.
+        require(voterCount >= 3, "need at least 3 voters");
         closed = true;
         FHE.makePubliclyDecryptable(_forVotes);
         FHE.makePubliclyDecryptable(_againstVotes);

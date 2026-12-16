@@ -6,7 +6,7 @@ const BUCKETS=[100,500,1000,2500,5000,10000,25000,50000,100000];
 $("padBtn").onclick=()=>{const v=Number($("padAmt").value);
  if(!Number.isFinite(v)||v<=0||v>1e7){$("padOut").textContent="Enter an amount above zero, within sane bounds.";$("padAmt").setAttribute("aria-invalid","true");return}
  $("padAmt").setAttribute("aria-invalid","false");
- const b=BUCKETS.find(x=>v<=x);
+ const b=BUCKETS.find(x=>v<=x);$("padAmt").value="";
  if(!b){$("padOut").textContent="Above the largest standard bucket (100,000). Split it, or it stands out.";return}
  const lo=BUCKETS[BUCKETS.indexOf(b)-1]||0;
  $("padOut").textContent=`Sealed in the ${b.toLocaleString()} cUSDT bucket. An observer learns only: more than ${lo.toLocaleString()}, at most ${b.toLocaleString()}. The exact amount stays ciphertext.`;};
@@ -30,7 +30,7 @@ renderBatch();setInterval(renderBatch,1000);
 $("scrubBtn").onclick=()=>{let items=[];try{const v=JSON.parse(localStorage.getItem("vv-activity")||"[]");items=Array.isArray(v)?v:[]}catch(e){}
  const scrubbed=items.filter(x=>x&&typeof x==="object").map(x=>({
   desk:String(x.desk||"").slice(0,40),
-  text:String(x.text||"").replace(/\d[\d,.]*/g,"[sealed]").slice(0,200),
+  text:"Sealed action recorded",
   day:Number.isFinite(+x.at)?new Date(+x.at).toISOString().slice(0,10):"unknown"}));
  const url=URL.createObjectURL(new Blob([JSON.stringify(scrubbed,null,2)],{type:"application/json"}));
  const a=document.createElement("a");a.href=url;a.download="veilvault-receipts-scrubbed.json";a.click();

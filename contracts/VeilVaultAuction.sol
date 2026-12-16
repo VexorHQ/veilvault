@@ -91,7 +91,7 @@ contract VeilVaultAuction is ZamaBscConfig {
     function close() external {
         require(block.timestamp >= deadline, "too early");
         require(!closed, "already closed");
-        require(bidders.length > 0, "no bids");
+        require(bidders.length >= 2, "need at least 2 bidders");
         closed = true;
         FHE.makePubliclyDecryptable(_highestBid);
         FHE.makePubliclyDecryptable(_winnerIndex);

@@ -4,7 +4,7 @@ const load=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Ar
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* sanitise stored data: a corrupt/foreign entry must never crash the page */
 let items=load("vv-activity").filter(x=>x&&typeof x==="object"&&typeof x.desk==="string"&&typeof x.text==="string")
-  .slice(0,100).map(x=>({desk:x.desk.slice(0,40),text:x.text.slice(0,200),at:Number.isFinite(+x.at)?+x.at:Date.now()}));
+  .slice(0,100).map(x=>({desk:x.desk.slice(0,40),text:"Sealed action recorded",at:Number.isFinite(+x.at)?+x.at:Date.now()}));
 let alerts=load("vv-alerts").filter(a=>a&&typeof a==="object"&&(a.dir==="below"||a.dir==="above")&&Number.isFinite(+a.px)&&+a.px>0)
   .slice(0,50).map(a=>({dir:a.dir,px:+a.px,hit:!!a.hit}));
 let px=null;

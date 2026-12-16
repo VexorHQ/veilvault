@@ -71,3 +71,36 @@ on every FHE arithmetic path, external-data validation review.
 - GitHub Pages cannot set HTTP security headers; CSP is delivered via meta
   (frame-ancestors is ignored in meta, hence the JS frame guard).
 - Limit/Yield/Invoice desks are labelled browser demos without contracts.
+
+## Leakage audit round 2 (v28, same day)
+
+Repeated audit focused only on whether encrypted data can leak:
+- **Credit limit back-computation (fixed):** opening the exact borrow limit
+  revealed collateral exactly (limit = 70% of collateral). The contract and
+  demo now open only a standard bucket at or below the true limit.
+- **Small anonymity sets (fixed):** governor close now requires at least 3
+  voters (with 2, totals reveal the other vote); auction close requires at
+  least 2 bidders. Treasury proposals capped at 32 to bound binary-search
+  leakage of the encrypted cap through the one-bit answers.
+- **Receipt outcome leakage (fixed):** local receipts stored desk outcomes
+  ("triggered", "matched", "eligible"...) in plaintext localStorage and the
+  home feed copied the first sentence of desk output. Receipts now record
+  only "Sealed action recorded"; stored legacy text is scrubbed on load and
+  in exports. Timestamps remain hour-coarsened.
+- **Plaintext lingering in DOM (reduced):** sealed numeric inputs are cleared
+  as soon as an action is recorded; outputs no longer echo sealed size or
+  advance amounts. Opened results (winner, totals) and public market data
+  are the only amounts rendered. The browser demo still computes locally in
+  plaintext memory — it is labelled a demo mirror; the FHE contracts are the
+  confidential path.
+- **Third-party leakage (fixed/disclosed):** Google Fonts removed from all
+  14 pages (system font stack, CSP tightened to self-only styles/fonts).
+  Remaining external calls are Binance public market data and the public BSC
+  RPC; the Privacy page now discloses that they see your IP and the RPC sees
+  the address being read. No trackers.
+- **Public screenshots (fixed):** audit screenshots moved out of the served
+  site root; only the current mobile screenshot remains published.
+- FHE ACL re-checked: sealed inputs are `allowThis` only (auction bid also
+  allowed to its own bidder); only promised results are made publicly
+  decryptable. Events reveal actor + timing + opened results — inherent to
+  a public chain and disclosed in the leakage table.

@@ -66,7 +66,7 @@ $("checkStop").onclick=()=>{
   const s=positive("stop",0,1e7),t=positive("twap",0,1e7),sz=positive("stopSize",0,1e9);
   if(s===null||t===null||sz===null){$("stopOut").textContent="Enter a trigger price, a current TWAP and a sell amount — all above zero, within sane bounds.";return false}
   $("stopOut").textContent=t<=s
-    ?`Triggered: TWAP crossed your confidential stop. Your sealed sell amount (${fmt(sz)} BNB) opens for execution; the exact threshold never does.`
+    ?"Triggered: TWAP crossed your confidential stop. Size opens only for execution; the exact threshold never does."
     :"Armed. TWAP is above your confidential stop — hunters see the TWAP, never your level or size.";
   return true;
 };
@@ -423,8 +423,9 @@ $("creditCheck").onclick=()=>{
   const c=positive("collateral",0,1e12),d=positive("debt",0,1e12);
   if(c===null||d===null){$("creditOut").textContent="Enter collateral and debt above zero.";return false}
   const limit=c*0.7;
+  const bucket=[100000,50000,25000,10000,5000,1000,500,100].find(b=>limit>=b)||0;
   $("creditOut").textContent=d<=limit
-    ?`Eligible. Borrow limit ${fmt(limit)} cUSDT opened; your collateral and debt stayed sealed.`
+    ?`Eligible. Borrow limit opens only as a bucket (at least ${fmt(bucket)} cUSDT), so collateral cannot be back-computed; collateral and debt stayed sealed.`
     :`Not eligible at 70% LTV. Only the decision opened — collateral and debt stayed sealed.`;
   return true;
 };
@@ -435,7 +436,7 @@ function castVote(support){
   const w=positive("voteWeight",0,1e9);
   if(w===null){$("voteOut").textContent="Enter a vote weight above zero.";return}
   voted=true;votes[support?"for":"against"]+=w;
-  receipt("Governor","Sealed vote cast under vault identity");
+  receipt("Governor","Sealed action recorded");
   $("voteWeight").disabled=true;$("voteFor").disabled=true;$("voteAgainst").disabled=true;
   $("voteOut").textContent="Vote sealed — weight encrypted, tally accumulates on ciphertext. Nobody can read your weight.";
 }
@@ -457,7 +458,7 @@ $("tallyVotes").onclick=()=>{
 $("limitCheck").onclick=()=>{
   const lim=positive("limitPrice",0,1e7),sz=positive("limitSize",0,1e9),m=positive("marketPrice",0,1e7);
   if(lim===null||sz===null||m===null){$("limitOut").textContent="Enter limit, size and market price above zero.";return false}
-  $("limitOut").textContent=m<=lim?`Filled: market crossed your hidden limit. Size ${fmt(sz)} BNB opens for execution; your limit never does.`:"Resting. The book shows nothing — no footprint to front-run.";
+  $("limitOut").textContent=m<=lim?"Filled: market crossed your hidden limit. Size opens only for execution; your limit never does.":"Resting. The book shows nothing — no footprint to front-run.";
   return true;
 };
 $("yieldCheck").onclick=()=>{
@@ -469,7 +470,7 @@ $("yieldCheck").onclick=()=>{
 $("invCheck").onclick=()=>{
   const a=positive("invAmount",0,1e12),adv=positive("invAdvance",0,1e12),d=positive("invDays",0,3650);
   if(a===null||adv===null||d===null){$("invOut").textContent="Enter invoice, advance and maturity above zero.";return false}
-  $("invOut").textContent=adv<=a*0.85?`Eligible: advance ${fmt(adv)} cUSDT within 85% of the sealed invoice. Customer and book stayed sealed.`:"Not eligible above 85% advance rate. Only the decision opened.";
+  $("invOut").textContent=adv<=a*0.85?"Eligible: advance within 85% of the sealed invoice. Customer and book stayed sealed.":"Not eligible above 85% advance rate. Only the decision opened.";
   return true;
 };
 [["limitPrice","limitCheck"],["limitSize","limitCheck"],["marketPrice","limitCheck"],
@@ -481,6 +482,7 @@ $("invCheck").onclick=()=>{
 /* unified vault activity: local receipts from every desk */
 const receiptSeen=new Set();
 function receipt(desk,text){
+  document.querySelectorAll("input[type=number]").forEach(i=>i.value="");
   const key=desk+"|"+text;if(receiptSeen.has(key))return;receiptSeen.add(key);
   const li=document.createElement("li");
   const b=document.createElement("b");b.textContent=desk;
@@ -491,7 +493,7 @@ function receipt(desk,text){
 const firstSentence=t=>t.split(". ")[0].replace(/\.$/,"");
 function wrapReceipt(id,desk,outId,text){
   const orig=$(id).onclick;
-  $(id).onclick=()=>{if(orig()===true)receipt(desk,text||firstSentence($(outId).textContent))};
+  $(id).onclick=()=>{if(orig()===true)receipt(desk,"Sealed action recorded")};
 }
 wrapReceipt("sealBid","Auction","bidOut","Bid sealed under vault identity");
 wrapReceipt("closeAuction","Auction","auctionOut");

@@ -80,8 +80,10 @@ for (const [id, d] of [["WICKSHIELD", shield], ["OTC", otc], ["TREASURY", treasu
 
 // Fresh counterparty (OTC taker + second voter)
 const peer = privateKeyToAccount(generatePrivateKey());
+const peer2 = privateKeyToAccount(generatePrivateKey());
 proof.peer = peer.address;
 await send("fundPeer", () => dw.sendTransaction({ to: peer.address, value: parseEther("0.01") }));
+await send("fundPeer2", () => dw.sendTransaction({ to: peer2.address, value: parseEther("0.01") }));
 
 // 2. Governor votes first (deadline ticking): for 120 (deployer), against 45 (peer)
 {
@@ -94,6 +96,12 @@ await send("fundPeer", () => dw.sendTransaction({ to: peer.address, value: parse
   await send("governor:voteAgainst", () => wallet(peer).writeContract({
     address: governor.address, abi: governor.abi, functionName: "vote",
     args: [e2.encryptedValues[0], e2.encryptedValues[1], e2.inputProof],
+  }));
+  // Third voter: contract enforces a minimum anonymity set of 3.
+  const e3 = await enc(governor.address, peer2.address, [{ type: "ebool", value: true }, 30]);
+  await send("governor:voteFor2", () => wallet(peer2).writeContract({
+    address: governor.address, abi: governor.abi, functionName: "vote",
+    args: [e3.encryptedValues[0], e3.encryptedValues[1], e3.inputProof],
   }));
 }
 
@@ -200,7 +208,7 @@ const ok =
   proof.results.wickshield.triggered === "true" && proof.results.wickshield.size === "25" &&
   proof.results.otc.matched === "true" && proof.results.otc.size === "250" &&
   proof.results.treasury.within === "true" &&
-  proof.results.credit.eligible === "true" && proof.results.credit.borrowLimitScaled100 === "700000" &&
-  proof.results.governor.forTotal === "120" && proof.results.governor.againstTotal === "45";
+  proof.results.credit.eligible === "true" && proof.results.credit.borrowLimitScaled100 === "500000" &&
+  proof.results.governor.forTotal === "150" && proof.results.governor.againstTotal === "45";
 if (!ok) throw new Error("unexpected ecosystem result");
 process.exit(0);

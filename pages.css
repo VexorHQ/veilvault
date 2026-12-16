@@ -6,7 +6,7 @@
 .desk-steps{list-style:none;counter-reset:step;padding:6px 14px 12px;display:grid}
 .desk-steps li{counter-increment:step;position:relative;padding:9px 0 9px 38px;border-bottom:1px solid var(--line);color:var(--muted)}
 .desk-steps li:last-child{border-bottom:0}
-.desk-steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--line2);color:var(--yellow);font:600 12px "IBM Plex Mono",monospace;display:flex;align-items:center;justify-content:center}
+.desk-steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--line2);color:var(--yellow);font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;align-items:center;justify-content:center}
 .desk-proof{border-top:0}
 .tick-link{color:var(--yellow)}
 @media(max-width:900px){
@@ -29,7 +29,7 @@
 .assets-overview{padding:22px}
 .ov-head{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
 .ov-label{color:var(--muted);font-size:12.5px;font-weight:600;display:flex;gap:10px;align-items:center}
-.eye-btn{background:var(--panel2);border:1px solid var(--line2);color:var(--yellow);border-radius:999px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer;min-height:36px}
+.eye-btn{background:var(--panel2);border:1px solid var(--line2);color:var(--yellow);border-radius:999px;padding:6px 12px;font:600 12px system-ui,sans-serif;cursor:pointer;min-height:36px}
 .eye-btn:active{transform:scale(.97)}
 .ov-total{font-size:42px;line-height:1.05;letter-spacing:-.035em;margin:6px 0}
 .ov-sub{color:var(--muted);max-width:560px}
@@ -49,7 +49,7 @@
 .asset-search input{margin:0;min-height:48px;border-radius:12px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .filter-chips{display:flex;gap:6px}
-.chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font:600 12.5px Inter,sans-serif;cursor:pointer;min-height:44px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font:600 12.5px system-ui,sans-serif;cursor:pointer;min-height:44px}
 .chip.on{background:var(--yellow);color:#181a20;border-color:var(--yellow)}
 .chip:active{transform:scale(.97)}
 .coin{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;margin-right:10px;vertical-align:middle}
@@ -100,7 +100,7 @@
 .activity-tools .btn{min-height:48px}
 .alert-form{display:grid;gap:10px;margin-top:12px}
 .alert-form label{margin:0}
-.alert-form select{margin-top:6px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:inherit;padding:10px 12px;font:500 16px Inter,sans-serif}
+.alert-form select{margin-top:6px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:inherit;padding:10px 12px;font:500 16px system-ui,sans-serif}
 .alert-form .btn{min-height:48px;justify-self:start;padding:10px 22px}
 .tick-last strong.feed-off{font-size:14px;color:var(--muted);font-weight:600}
 @media(max-width:520px){.proof-list b{flex-basis:100%}.activity-tools .btn{flex:1 1 0}}
