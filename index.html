@@ -2,7 +2,7 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=28">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=29">
 
 <noscript></noscript></head>
 <body>
@@ -49,7 +49,7 @@
   <div class="proof-box">
    <strong>Ecosystem settled on BSC testnet</strong>
    <p>9 desks, one vault. Six FHE-proven desks plus Limit, Yield and Invoice in demo.</p>
-   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract ↗</a>
+   <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x56e5f85b8540f792238d3a8186ba0426f24d7751">Auction contract ↗</a>
    <a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement tx ↗</a>
   </div>
  </aside>
@@ -228,16 +228,16 @@
   <div class="table-wrap"><table>
    <thead><tr><th>Desk</th><th>Sealed forever</th><th>Opened</th><th>On-chain</th></tr></thead>
    <tbody id="ecoRows">
-    <tr><td><strong>Auction</strong></td><td>Losing bids, reserve</td><td>Winner + price</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Contract ↗</a></td></tr>
-    <tr><td><strong>WickShield</strong></td><td>Trigger price</td><td>Triggered + size 25</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">Contract ↗</a></td></tr>
-    <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xd8455d61d8624902a35beccb71b10a639eec3371">Contract ↗</a></td></tr>
-    <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
-    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
-    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a></td></tr>
+    <tr><td><strong>Auction</strong></td><td>Losing bids, reserve</td><td>Winner + price</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x56e5f85b8540f792238d3a8186ba0426f24d7751">Contract ↗</a></td></tr>
+    <tr><td><strong>WickShield</strong></td><td>Trigger price</td><td>Triggered + size 25</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x7b30770efee3cc87ef8c1c7f5d22a165a3420505">Contract ↗</a></td></tr>
+    <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x570728f756c69f5a429423d453a765b704eb50d0">Contract ↗</a></td></tr>
+    <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x81acfcd8764304864450acab3fd3ef3f08eac3ef">Contract ↗</a></td></tr>
+    <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xcbb2d73c441d9c1bef9c6f11123933d9be0db774">Contract ↗</a></td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x5ab399ba7d8cc40612141a032aba8dcc8a688822">Contract ↗</a></td></tr>
     <tr><td><strong>Limit</strong></td><td>Limit price, size</td><td>Fill bit, size at execution</td><td>Demo · contract next</td></tr>
     <tr><td><strong>Yield</strong></td><td>Capital, weights, risk cap</td><td>One bit: within cap</td><td>Demo · contract next</td></tr>
     <tr><td><strong>Invoice</strong></td><td>Invoice amount, customer</td><td>Eligible bit, advance</td><td>Demo · contract next</td></tr>
-    <tr><td><strong>Vault core</strong></td><td>—</td><td>Registry, 6 audit entries</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
+    <tr><td><strong>Vault core</strong></td><td>—</td><td>Registry, 5 audit entries</td><td><a target="_blank" rel="noopener noreferrer" href="https://testnet.bscscan.com/address/0x6eea67cde2eaa65b3fe70d1e8d10ba9f2766f3b9">Contract ↗</a></td></tr>
    </tbody></table></div>
  </div>
  <div class="panel eco-panel">
@@ -300,4 +300,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="security.js?v=28"></script><script src="app.js?v=28"></script></body></html>
+<script src="security.js?v=29"></script><script src="app.js?v=29"></script></body></html>

@@ -6,7 +6,7 @@ for(const p of pages){
  const f=new URL(`../${p}.html`,import.meta.url);
  if(!existsSync(f)){console.log('MISSING',p);fail++;continue}
  const s=readFileSync(f,'utf8');
- for(const need of ['v=28','Content-Security-Policy','security.js?v=28','skip','id="main"','Connect wallet','bottom']){
+ for(const need of ['v=29','Content-Security-Policy','security.js?v=29','skip','id="main"','Connect wallet','bottom']){
   if(!s.includes(need)){console.log(p,'missing',need);fail++}
  }
  if(p!=='index'&&!s.includes('privacy-boundary')){console.log(p,'missing privacy-boundary');fail++}
@@ -16,7 +16,7 @@ for(const p of pages){
 }
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 if(/linear-gradient|radial-gradient/.test(css)){console.log('gradient found');fail++}
-console.log(fail?`FAIL ${fail}`:'PASS 14 pages, links, v28, CSP, no gradient, privacy boundary');
+console.log(fail?`FAIL ${fail}`:'PASS 14 pages, links, v29, CSP, no gradient, privacy boundary');
 
 for(const p of pages){
  const s=readFileSync(new URL(`../${p}.html`,import.meta.url),'utf8');

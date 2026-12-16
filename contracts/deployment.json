@@ -3,23 +3,25 @@
   "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
   "seller": "0x0e1BEfADAe94B73Aa053463e85682cD84A967830",
   "txs": {
-    "deploy": "0x2c9f92dc8bddc51bcf6e4cfae13f535bd129650c10c6cad502d9de522a6946c7",
-    "fundBidder0": "0xeaaa35ee8d3892b6ae227e3f11f79af4b440c93ad97b055abdc0c3fa08e9cfd7",
-    "fundBidder1": "0x4625f68b0c5daa2303b1ce0a442d5eb02a162d3807778f31d0514ffa5a76a966",
-    "sealBid0": "0x5b48d01a8a56d74a80e8efa7b3a76d86c4081f5d1e240bcbbfca398a6ea09805",
-    "sealBid1": "0x3d9a1078b96de3fbe4b7b7a5e8eb37fba0c0b7914c5be639f44008d120df46d1",
-    "close": "0xead58274241fcd844d19c197447cc1e3af0688518c399f2180dd8f899462c783",
-    "settle": "0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986"
+    "deploy": "0x346c06008963d65d2812ea30f8d3c7569da9bbf46aa3342919becb2baac854ad",
+    "fundBidder0": "0xb33083886c2ac3fb8b206c1782f609c6c53af04d4567d6322952e40a401af73b",
+    "fundBidder1": "0xb09d57e149fddcdbe0920011815c8076167df1b66d8bd988efba34a1f7eb57b8",
+    "sealBid0": "0x860085d41b872401b208ec9ce1deb7c6a500ed80cd3783f814ab1abc1effbc41",
+    "sealBid1": "0xf4e7177b7a9d0fbdbc5ecd60fe8dc9f7da0c1e25c8c6dabe7ce71a87d031b284",
+    "close": "0xac0cc7ce525c924f6f3061d89e469359c68e119a16920fb0363b05999d08ac23",
+    "settle": "0x9c37fea0f43f5bbfaa8aff9f28d0e33482253da35b4d10b8408169538cbb6c0e",
+    "claimLoser": "0x9a26dd4bee7ac368e1935add9b17a1ecc91bc82bebc021b024cefc44b7286731",
+    "claimSeller": "0xaae2cc37c4204be8afe1aadc8e7148df6161efc889ccd3012aa463a3399e4846"
   },
-  "auction": "0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c",
-  "deadline": 1797361077,
+  "auction": "0x56e5f85b8540f792238d3a8186ba0426f24d7751",
+  "deadline": 1797420551,
   "bidders": [
-    "0xbedF5cAfC1D0166C4eeA5AA5668a2B4d0aFcDB4E",
-    "0x18C0F3d26055E19E81d8A3767C00F8E0EBe57001"
+    "0xC26136705722983806Fb5E7C212a1e1243DbD88e",
+    "0xeDae9A196c5dcd647bD1d895D5CBa9517C3Ab7AA"
   ],
   "winnerIndex": "1",
   "winningBid": "1200",
-  "winner": "0x18C0F3d26055E19E81d8A3767C00F8E0EBe57001",
+  "winner": "0xeDae9A196c5dcd647bD1d895D5CBa9517C3Ab7AA",
   "settled": true,
   "winningBidOnChain": "1200"
 }

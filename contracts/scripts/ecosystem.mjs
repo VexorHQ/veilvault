@@ -82,8 +82,8 @@ for (const [id, d] of [["WICKSHIELD", shield], ["OTC", otc], ["TREASURY", treasu
 const peer = privateKeyToAccount(generatePrivateKey());
 const peer2 = privateKeyToAccount(generatePrivateKey());
 proof.peer = peer.address;
-await send("fundPeer", () => dw.sendTransaction({ to: peer.address, value: parseEther("0.01") }));
-await send("fundPeer2", () => dw.sendTransaction({ to: peer2.address, value: parseEther("0.01") }));
+await send("fundPeer", () => dw.sendTransaction({ to: peer.address, value: parseEther("0.001") }));
+await send("fundPeer2", () => dw.sendTransaction({ to: peer2.address, value: parseEther("0.001") }));
 
 // 2. Governor votes first (deadline ticking): for 120 (deployer), against 45 (peer)
 {

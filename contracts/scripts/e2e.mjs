@@ -13,7 +13,7 @@ import { bscTestnet } from "@zama-fhe/sdk/chains";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const RPC = process.env.BSC_TESTNET_RPC || "https://data-seed-prebsc-1-s1.bnbchain.org:8545";
-const DEPOSIT = parseEther("0.001");
+const DEPOSIT = parseEther("0.0001");
 const BIDS = [700n, 1200n]; // abstract units; second bidder must win
 const DEADLINE_SECS = Number(process.env.DEADLINE_SECS || 420);
 
@@ -50,7 +50,7 @@ console.log("auction", auction);
 const bidders = BIDS.map(() => privateKeyToAccount(generatePrivateKey()));
 writeFileSync("/tmp/veilvault-bidders.json", JSON.stringify(bidders.map((b) => b.address)));
 for (let i = 0; i < bidders.length; i++) {
-  await send(`fundBidder${i}`, () => sellerWallet.sendTransaction({ to: bidders[i].address, value: parseEther("0.005") }));
+  await send(`fundBidder${i}`, () => sellerWallet.sendTransaction({ to: bidders[i].address, value: parseEther("0.00025") }));
 }
 
 // 3. Encrypt + seal bids via Zama SDK (relayer testnet, no API key)

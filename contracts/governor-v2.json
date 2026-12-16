@@ -1,23 +1,10 @@
 {
-  "version": 2,
   "chainId": 97,
-  "core": "0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88",
-  "governor": "0x7891309a431c7d769ed00fc1515d2f8ba25bde5e",
-  "previousGovernor": "0x86601c22598e9cb744dd83f7a72068d180e56f89",
-  "peer": "0xBdfb2Ee81352Eb280aa806287BA7C848f51C9F88",
-  "txs": {
-    "deploy:governorV2": "0xf711201ec5b9e2f470abd78660067621fdf658c3e7a0479e8d4df29c36fb689d",
-    "register:GOVERNOR": "0x6c86b7b24a90b478fa79ae81eaa9e1c2f0b3082c714b8f6193799a70ed793b14",
-    "fundPeer": "0xacb1b4d04df3300a6637f2a0e0b3f6e96a8d48c5f3a71244e526587c08c94349",
-    "governor:vote1": "0xd6c8c74e03fffaa566a4b70e2579d3d72b2f40efc2792684a4a5ebc0bb18f44f",
-    "governor:vote2": "0x4239d4310fce54fe9428bc4f9d59202c3c30ca77a9e9f0f9b2f234223e7039f5",
-    "governor:close": "0x675b94b401f439aabb40781bdbfe2a0964bc06488027d110c9dedec842d24a12",
-    "governor:tally": "0xf6692fa0456c7f9dfdc6d21d41a16f7085473725097c1134df592421fc6b8f27"
-  },
+  "governor": "0x5ab399ba7d8cc40612141a032aba8dcc8a688822",
+  "core": "0x6eea67cde2eaa65b3fe70d1e8d10ba9f2766f3b9",
+  "note": "Hardened redeploy v29; direction ebool + weight euint64",
   "results": {
-    "forTotal": "120",
-    "againstTotal": "45",
-    "directionOpened": false,
-    "weightsOpened": false
+    "forTotal": "150",
+    "againstTotal": "45"
   }
 }
