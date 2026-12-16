@@ -1,4 +1,4 @@
-# VeilVault security audit — 16 Dec 2026 (v27)
+# VeilVault security audit — 16 Dec 2026 (v27–v29)
 
 Scope: all 14 pages, all page scripts, both Solidity files, deploy scripts.
 Method: sink/source grep (innerHTML, storage, hash, fetch/WebSocket, wallet
@@ -59,11 +59,13 @@ on every FHE arithmetic path, external-data validation review.
   desk; sealed inputs are never made decryptable.
 
 ## Remaining honest limits
-- **Deployed testnet contracts predate this hardening.** The addresses in
-  the proof sections run the pre-v27 bytecode; the fixes above are in source
-  and compile (`forge build`), and the deploy scripts are updated, but a
-  redeploy + fresh proof run still needs a funded testnet deployer key.
-  Do not treat the deployed instances as hardened.
+- **Hardened contracts redeployed (v29, 16 Dec 2026).** The auction and all
+  five ecosystem desks were redeployed to BSC testnet with the v27/v28 fixes
+  and re-run end-to-end (auction settled 1200 with pull-payment claims;
+  governor 150/45 across 3 voters with encrypted direction; credit limit
+  opened as a bucket). Current addresses/txs: README.md,
+  `contracts/deployment.json`, `contracts/ecosystem.json`. Earlier
+  pre-hardening instances are superseded and no longer linked.
 - Settlement is still abstract units — no cUSDT/ERC-7984 escrow yet, so the
   auction winner's bid is not actually collected (only the uniform deposit).
 - WickShield keeper is a trusted role until a real TWAP oracle feeds it.
