@@ -2,14 +2,14 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=24">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=25">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
 <a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
+ <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -45,7 +45,7 @@
   </ul>
   <div class="proof-box">
    <strong>Ecosystem settled on BSC testnet</strong>
-   <p>6 desks, one vault. Auction, shield, OTC, treasury, credit, governor — all FHE, all proven.</p>
+   <p>9 desks, one vault. Six FHE-proven desks plus Limit, Yield and Invoice in demo.</p>
    <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">Auction contract ↗</a>
    <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Settlement tx ↗</a>
   </div>
@@ -184,7 +184,7 @@
 
 <section class="below ecosystem" id="ecosystem">
  <div class="panel eco-panel">
-  <div class="panel-head"><span>One vault, six confidential desks</span><span class="tag">Ecosystem</span></div>
+  <div class="panel-head"><span>One vault, nine confidential desks</span><span class="tag">Ecosystem</span></div>
   <p class="eco-sub">Every desk shares one vault identity (<span class="mono">VeilVaultCore</span> registry + audit log of outcome hashes, never amounts) and the same rule: compute on ciphertext, open only the result, prove it with a KMS signature checked on-chain.</p>
   <div class="table-wrap"><table>
    <thead><tr><th>Desk</th><th>Sealed forever</th><th>Opened</th><th>On-chain</th></tr></thead>
@@ -200,7 +200,7 @@
  </div>
  <div class="panel eco-panel">
   <div class="panel-head"><span>Vault activity — one identity, every desk</span><span class="tag">Audit log</span></div>
-  <p class="eco-sub">Same wallet, same vault, six desks. Results below are real BSC testnet settlements; amounts that must stay sealed never appear here. Actions you take in the desks above append a local receipt to this feed.</p>
+  <p class="eco-sub">Same wallet, same vault, nine desks. Results below are real BSC testnet settlements; amounts that must stay sealed never appear here. Actions you take in the desks above append a local receipt to this feed.</p>
   <ul class="feed" id="activityFeed">
     <li><b>Governor</b><span>Sealed votes tallied 120 / 45</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Proof ↗</a></li>
     <li><b>Credit</b><span>Eligible, limit 7,000 opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Proof ↗</a></li>
@@ -254,8 +254,8 @@
 
 <footer>
  <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
- <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="app.js?v=24"></script></body></html>
+<script src="app.js?v=25"></script></body></html>

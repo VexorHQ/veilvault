@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private Yield Allocation — VeilVault Exchange</title>
+<meta name="description" content="Confidential desk, computed on ciphertext. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Private Yield Allocation — VeilVault Exchange"><meta property="og:description" content="Confidential desk, computed on ciphertext."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=25"><link rel="stylesheet" href="pages.css?v=25">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
+<body>
+<a class="skip" href="#main">Skip to desk</a>
+<header class="topbar">
+ <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a></nav>
+ <span class="netpill"><i></i>BSC testnet</span>
+ <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
+</header>
+<div class="tickerbar" aria-label="Desk status">
+ <div class="tick-pair"><strong>Yield</strong><small>confidential desk</small></div>
+ <div class="tick-last"><strong class="yellow">Zama FHE</strong><small>euint64 · computed on ciphertext</small></div>
+ <dl class="tick-stats">
+  <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
+  <div><dt>Desk</dt><dd>New · ecosystem v25</dd></div>
+  <div class="tick-hide"><dt>Status</dt><dd><span class="live"><i></i>Demo · contract next</span></dd></div>
+ </dl>
+</div>
+<p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
+<main class="desk-page" id="main">
+ <aside class="panel order-panel desk-form" aria-label="Private Yield Allocation panel">
+  <section class="order-pane" id="pane-yield" role="tabpanel">
+   <h1>private yield allocation</h1>
+   <p class="pane-sub">Allocation weights sealed across strategies. Rebalance checks run on ciphertext; competitors never see your book. <span class="tag">New desk · browser demo, contract next</span></p>
+   <label>Capital <span class="unit">encrypted · cUSDT</span><input id="yieldCapital" type="number" inputmode="decimal" min="1" step="any" value="50000" autocomplete="off"></label><label>Strategy weight <span class="unit">encrypted · %</span><input id="yieldWeight" type="number" inputmode="decimal" min="1" step="any" value="40" autocomplete="off"></label><label>Risk cap <span class="unit">encrypted · %</span><input id="yieldCap" type="number" inputmode="decimal" min="1" step="any" value="60" autocomplete="off"></label>
+   <button type="button" class="btn btn-green wide" id="yieldCheck">Check allocation</button>
+   <p id="yieldOut" class="out" role="status"></p>
+  </section>
+  <div class="avail">
+   <div><span>Available</span><b>— cUSDT</b></div>
+   <div><span>Network</span><b>BSC testnet · 97</b></div>
+   <div><span>Proof</span><b class="yellow">KMS verified on-chain</b></div>
+  </div>
+ </aside>
+ <section class="desk-info">
+  <div class="panel">
+   <div class="panel-head"><span>How Yield works</span><span class="tag">FHE</span></div>
+   <ol class="desk-steps"><li>Seal capital, weights and risk cap</li><li>FHE checks weight against cap on ciphertext</li><li>Only within-cap bit opens</li><li>Weights stay sealed through rebalances</li></ol>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Privacy boundary</span><span class="tag">What stays sealed</span></div>
+   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>Capital, strategy weights, risk cap</p></div><div class="public"><h3>Public on-chain</h3><p>Within-cap bit</p></div></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead>
+    <tbody><tr><td>Capital, weights, cap</td><td>One bit</td><td>Result only</td></tr></tbody>
+   </table></div>
+  </div>
+  <div class="panel proof-box desk-proof"><strong>Honest status</strong><p>New ecosystem desk. Browser demo mirrors the planned FHE contract; no on-chain proof claimed yet. The six proven desks keep their proofs.</p><a href="activity.html">Proof explorer →</a></div>
+  <div class="panel">
+   <div class="panel-head"><span>Other confidential desks</span><span class="tag">One vault</span></div>
+   <ul class="desk-list"><li><a href="auction.html"><b>AUCTION</b><span>Bid encrypted, winner computed on ciphertext, losing bids sealed forever.</span><em>Open →</em></a></li><li><a href="shield.html"><b>WICKSHIELD</b><span>A stop-loss nobody can hunt</span><em>Open →</em></a></li><li><a href="otc.html"><b>OTC</b><span>Block size and limit encrypted</span><em>Open →</em></a></li><li><a href="treasury.html"><b>TREASURY</b><span>Budget and amount encrypted</span><em>Open →</em></a></li><li><a href="governor.html"><b>GOVERNOR</b><span>Vote direction + weights sealed</span><em>Open →</em></a></li></ul>
+  </div>
+ </section>
+</main>
+<footer>
+ <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
+ <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
+</footer>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
+<script src="desk.js?v=25"></script></body></html>

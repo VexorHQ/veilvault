@@ -178,3 +178,27 @@ if(window.ethereum&&window.ethereum.on){
       :"Network changed away from BSC testnet (chain 97).";
   });
 }
+
+/* new ecosystem desks: limit, yield, invoice (browser demo, contract next) */
+on("limitCheck",()=>{
+  const lim=positive("limitPrice",0,1e7),sz=positive("limitSize",0,1e9),m=positive("marketPrice",0,1e7);
+  if(lim===null||sz===null||m===null){$("limitOut").textContent="Enter limit, size and market price above zero.";return}
+  receipt("Limit",m<=lim?"Sealed limit filled, size opened":"Sealed limit resting, nothing revealed");
+  $("limitOut").textContent=m<=lim?`Filled: market crossed your hidden limit. Size ${fmt(sz)} BNB opens for execution; your limit never does.`:"Resting. The book shows nothing — no footprint to front-run.";
+});
+enter("limitPrice","limitCheck");enter("limitSize","limitCheck");enter("marketPrice","limitCheck");
+on("yieldCheck",()=>{
+  const cap=positive("yieldCapital",0,1e12),w=positive("yieldWeight",0,100),c=positive("yieldCap",0,100);
+  if(cap===null||w===null||c===null){$("yieldOut").textContent="Enter capital above zero and weight/cap between 0 and 100%.";return}
+  receipt("Yield",w<=c?"Allocation within risk cap — one bit":"Allocation above risk cap — one bit");
+  $("yieldOut").textContent=w<=c?"Within risk cap. One bit opened; capital and weights stayed sealed.":"Above risk cap. One bit opened; your book stayed sealed.";
+});
+enter("yieldCapital","yieldCheck");enter("yieldWeight","yieldCheck");enter("yieldCap","yieldCheck");
+on("invCheck",()=>{
+  const a=positive("invAmount",0,1e12),adv=positive("invAdvance",0,1e12),d=positive("invDays",0,3650);
+  if(a===null||adv===null||d===null){$("invOut").textContent="Enter invoice, advance and maturity above zero.";return}
+  const ok=adv<=a*0.85;
+  receipt("Invoice",ok?"Advance eligible, amount sealed":"Advance not eligible, decision only");
+  $("invOut").textContent=ok?`Eligible: advance ${fmt(adv)} cUSDT within 85% of the sealed invoice. Customer and book stayed sealed.`:"Not eligible above 85% advance rate. Only the decision opened.";
+});
+enter("invAmount","invCheck");enter("invAdvance","invCheck");enter("invDays","invCheck");
