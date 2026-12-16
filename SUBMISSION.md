@@ -10,7 +10,7 @@ ciphertext with Zama FHE on BSC testnet and open only the result.
 ## Why this wins the use-case test
 Every desk breaks if its data is public: open bids invite collusion, a public stop
 invites stop-hunting, a visible block moves the price, a known treasury cap can be
-probed, a public balance sheet kills credit privacy, visible vote weights invite
+probed, a public balance sheet kills credit privacy, visible votes invite
 targeting. Confidentiality is the product, not a feature.
 
 ## Proof, not promises
@@ -39,11 +39,10 @@ losing bids sealed forever. Settlement proof on BscScan.
 or the public order book.
 4/ Plus private OTC, treasury spend cap (one bit), private credit, sealed governor —
 one vault identity, one audit log of outcome hashes, never amounts.
-5/ Honest limits in the open: settlement is public, governor direction is public,
+5/ Honest limits in the open: settlement is public,
 escrow is abstract units today. Leakage table on the site. Try it: link.
 
 ## Honest limits
-Settlement assets are abstract units, not yet cUSDT/ERC-7984 escrow. Governor vote
-direction is public calldata (weight sealed). Credit limit stored scaled x100 (FHE
+Settlement assets are abstract units, not yet cUSDT/ERC-7984 escrow. Credit limit stored scaled x100 (FHE
 has no division). Browser panels are labelled demo mirrors of the deployed contracts.
 No real users yet; liquidity in the demo is simulated and labelled.

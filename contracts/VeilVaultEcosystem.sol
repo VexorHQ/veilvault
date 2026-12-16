@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FHE, euint64, ebool, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64, ebool, externalEbool, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 
 /// @title VeilVault ecosystem — interconnected confidential finance desks
@@ -360,15 +360,16 @@ contract PrivateGovernor is ZamaBscConfig, VeilDesk {
         FHE.allowThis(_againstVotes);
     }
 
-    /// @param support true = for, false = against (choice direction is
-    ///        routed by select on ciphertext weight; weight stays sealed)
-    function vote(bool support, externalEuint64 encWeight, bytes calldata proof) external {
+    /// @param encSupport encrypted direction (true = for, false = against);
+    ///        direction and weight both arrive as ciphertext, so calldata
+    ///        reveals neither how nor how much anyone voted
+    function vote(externalEbool encSupport, externalEuint64 encWeight, bytes calldata proof) external {
         require(block.timestamp < deadline, "voting closed");
         require(!hasVoted[msg.sender], "already voted");
         hasVoted[msg.sender] = true;
         voterCount++;
+        ebool isFor = FHE.fromExternal(encSupport, proof);
         euint64 weight = FHE.fromExternal(encWeight, proof);
-        ebool isFor = FHE.asEbool(support);
         _forVotes = FHE.add(_forVotes, FHE.select(isFor, weight, FHE.asEuint64(0)));
         _againstVotes = FHE.add(_againstVotes, FHE.select(isFor, FHE.asEuint64(0), weight));
         FHE.allowThis(_forVotes);

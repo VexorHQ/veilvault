@@ -33,9 +33,9 @@ Note: the Zama testnet relayer input-proof step occasionally times out; retrying
 - PrivateOTC `0xd8455d61d8624902a35beccb71b10a639eec3371` — size 250 / limit 650 vs 250 / 648, matched 250, limits sealed
 - TreasuryCap `0xcbb818251fa5d97b5b080fad7066e9ff9af6076f` — cap 50,000, proposal 18,000, one bit: within; cumulative spend stays encrypted
 - PrivateCredit `0x884ab0c711ad08af7d8e659c9baedd5136348eaa` — collateral 10,000, debt 5,000, eligible, borrow limit 7,000 (70% LTV, stored x100)
-- PrivateGovernor `0x86601c22598e9cb744dd83f7a72068d180e56f89` — sealed weights, totals opened 120 for / 45 against, weights never opened
+- PrivateGovernor `0x7891309a431c7d769ed00fc1515d2f8ba25bde5e` — sealed direction + weights, totals opened 120 for / 45 against, neither ever opened
 Reproduce: `cd contracts && DEPLOYER_KEY=<testnet key> node scripts/ecosystem.mjs` (governor deadline ~300s).
-Honest limits: governor vote direction is public calldata (weight sealed); credit limit stored scaled x100 because FHE has no division; settlement assets are abstract units, not yet cUSDT/ERC-7984 escrow.
+Honest limits: credit limit stored scaled x100 because FHE has no division; settlement assets are abstract units, not yet cUSDT/ERC-7984 escrow.
 
 ## Wallet page (v16)
 `wallet.html`: connect BSC testnet wallet, public tBNB balance read live from chain

@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Private Governor — VeilVault Exchange</title>
-<meta name="description" content="Vote weights sealed; only the totals open at close. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
-<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Private Governor — VeilVault Exchange"><meta property="og:description" content="Vote weights sealed; only the totals open at close."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=23"><link rel="stylesheet" href="pages.css?v=23">
+<meta name="description" content="Vote direction and weights sealed; only the totals open at close. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Private Governor — VeilVault Exchange"><meta property="og:description" content="Vote direction and weights sealed; only the totals open at close."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=24"><link rel="stylesheet" href="pages.css?v=24">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
@@ -18,7 +18,7 @@
  <div class="tick-last"><strong class="yellow">Zama FHE</strong><small>euint64 · computed on ciphertext</small></div>
  <dl class="tick-stats">
   <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
-  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x86601c22598e9cb744dd83f7a72068d180e56f89">0x8660…6f89 ↗</a></dd></div>
+  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">0x7891…de5e ↗</a></dd></div>
   <div class="tick-hide"><dt>Status</dt><dd><span class="live"><i></i>FHE contract live</span></dd></div>
  </dl>
 </div>
@@ -27,7 +27,7 @@
  <aside class="panel order-panel desk-form" aria-label="Private Governor panel">
   <section class="order-pane" id="pane-governor" role="tabpanel">
    <h1>Private governor</h1>
-   <p class="pane-sub">Proposal: fund the confidential grants round. Vote weight sealed; only totals open at close. Demo tally starts from 45 for / 30 against already sealed. <span class="tag">FHE contract live · browser demo</span></p>
+   <p class="pane-sub">Proposal: fund the confidential grants round. Vote direction and weight sealed; only totals open at close. Demo tally starts from 45 for / 30 against already sealed. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Your vote weight <span class="unit">encrypted</span><input id="voteWeight" type="number" inputmode="decimal" min="1" step="any" value="120" autocomplete="off"></label>
    <div class="row"><button type="button" class="btn btn-green" id="voteFor">Vote for</button><button type="button" class="btn btn-red" id="voteAgainst">Vote against</button></div>
    <button type="button" class="btn btn-yellow wide" id="tallyVotes">Close &amp; tally</button>
@@ -42,24 +42,24 @@
  <section class="desk-info">
   <div class="panel">
    <div class="panel-head"><span>How Governor works</span><span class="tag">FHE</span></div>
-   <ol class="desk-steps"><li>Cast a vote with an encrypted weight</li><li>Tally accumulates on ciphertext, nobody reads individual weight</li><li>Direction is public, weight is not — stated plainly</li><li>Close: only for/against totals open with KMS proof</li><li>Whales cannot be targeted for how much they voted</li></ol>
+   <ol class="desk-steps"><li>Cast a vote with encrypted direction and weight</li><li>Tally accumulates on ciphertext, nobody reads how or how much you voted</li><li>Calldata shows two ciphertext handles, never for/against</li><li>Close: only for/against totals open with KMS proof</li><li>Whales cannot be targeted for how, or how much, they voted</li></ol>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Privacy boundary</span><span class="tag">What stays sealed</span></div>
-   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>Individual vote weights</p></div><div class="public"><h3>Public on-chain</h3><p>Vote direction, voter count, final totals</p></div></div>
+   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>Vote direction and individual weights</p></div><div class="public"><h3>Public on-chain</h3><p>That you voted, voter count, final totals</p></div></div>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
    <div class="table-wrap"><table>
     <thead><tr><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead>
-    <tbody><tr><td>Vote weights</td><td>For/against totals, voter count</td><td>Totals only</td></tr></tbody>
+    <tbody><tr><td>Vote direction + weights</td><td>For/against totals, voter count</td><td>Totals only</td></tr></tbody>
    </table></div>
   </div>
   <div class="panel proof-box desk-proof">
    <strong>Proven on BSC testnet</strong>
-   <p>Governor contract — totals 120 / 45 opened, weights sealed. Browser panel above is the demo mirror of the deployed FHE contract.</p>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x86601c22598e9cb744dd83f7a72068d180e56f89">On-chain proof ↗</a>
-   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x86601c22598e9cb744dd83f7a72068d180e56f89">Contract ↗</a>
+   <p>Governor contract — totals 120 / 45 opened, direction and weights sealed. Browser panel above is the demo mirror of the deployed FHE contract.</p>
+   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">On-chain proof ↗</a>
+   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Other confidential desks</span><span class="tag">One vault</span></div>
@@ -73,4 +73,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="desk.js?v=23"></script></body></html>
+<script src="desk.js?v=24"></script></body></html>

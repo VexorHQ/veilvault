@@ -2,7 +2,7 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=23">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=24">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
@@ -167,7 +167,7 @@
   <section class="order-pane" id="pane-governor" role="tabpanel" hidden>
    <div id="governor" class="anchor"></div>
    <h2>Private governor</h2>
-   <p class="pane-sub">Proposal: fund the confidential grants round. Vote weight sealed; only totals open at close. Demo tally starts from 45 for / 30 against already sealed. <span class="tag">FHE contract live · browser demo</span></p>
+   <p class="pane-sub">Proposal: fund the confidential grants round. Vote direction and weight sealed; only totals open at close. Demo tally starts from 45 for / 30 against already sealed. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Your vote weight <span class="unit">encrypted</span><input id="voteWeight" type="number" inputmode="decimal" min="1" step="any" value="120" autocomplete="off"></label>
    <div class="row"><button type="button" class="btn btn-green" id="voteFor">Vote for</button><button type="button" class="btn btn-red" id="voteAgainst">Vote against</button></div>
    <button type="button" class="btn btn-yellow wide" id="tallyVotes">Close &amp; tally</button>
@@ -194,7 +194,7 @@
     <tr><td><strong>OTC</strong></td><td>Both limits</td><td>Matched, size 250</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xd8455d61d8624902a35beccb71b10a639eec3371">Contract ↗</a></td></tr>
     <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
     <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
-    <tr><td><strong>Governor</strong></td><td>Vote weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x86601c22598e9cb744dd83f7a72068d180e56f89">Contract ↗</a></td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a></td></tr>
     <tr><td><strong>Vault core</strong></td><td>—</td><td>5 desks, 5 audit entries</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
    </tbody></table></div>
  </div>
@@ -247,7 +247,7 @@
     <tr><td><strong>OTC</strong></td><td>Size, limit price</td><td>Escrow presence, settlement</td><td>Matched parties at settlement</td></tr>
     <tr><td><strong>Treasury</strong></td><td>Budget, proposal amount, cumulative spend</td><td>Pass/fail bit, timing</td><td>One bit only</td></tr>
     <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible bit, borrow limit</td><td>Result only</td></tr>
-    <tr><td><strong>Governor</strong></td><td>Vote weights</td><td>For/against totals, voter count</td><td>Totals only</td></tr>
+    <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>For/against totals, voter count</td><td>Totals only</td></tr>
    </tbody></table></div>
  </div>
 </section>
@@ -258,4 +258,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="app.js?v=23"></script></body></html>
+<script src="app.js?v=24"></script></body></html>

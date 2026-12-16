@@ -43,7 +43,7 @@ async function enc(contract, user, values) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await sdk.encrypt({
-        values: values.map((v) => ({ type: "euint64", value: BigInt(v) })),
+        values: values.map((v) => (typeof v === "object" ? v : { type: "euint64", value: BigInt(v) })),
         contractAddress: contract, userAddress: user,
       });
     } catch (e) {
@@ -85,15 +85,15 @@ await send("fundPeer", () => dw.sendTransaction({ to: peer.address, value: parse
 
 // 2. Governor votes first (deadline ticking): for 120 (deployer), against 45 (peer)
 {
-  const e1 = await enc(governor.address, deployer.address, [120]);
+  const e1 = await enc(governor.address, deployer.address, [{ type: "ebool", value: true }, 120]);
   await send("governor:voteFor", () => dw.writeContract({
     address: governor.address, abi: governor.abi, functionName: "vote",
-    args: [true, e1.encryptedValues[0], e1.inputProof],
+    args: [e1.encryptedValues[0], e1.encryptedValues[1], e1.inputProof],
   }));
-  const e2 = await enc(governor.address, peer.address, [45]);
+  const e2 = await enc(governor.address, peer.address, [{ type: "ebool", value: false }, 45]);
   await send("governor:voteAgainst", () => wallet(peer).writeContract({
     address: governor.address, abi: governor.abi, functionName: "vote",
-    args: [false, e2.encryptedValues[0], e2.inputProof],
+    args: [e2.encryptedValues[0], e2.encryptedValues[1], e2.inputProof],
   }));
 }
 
