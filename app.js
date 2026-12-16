@@ -405,7 +405,7 @@ async function loadMarkets(){
     });
   }catch(e){if(!document.querySelector("#mktList li[data-sym]"))$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
 }
-loadMarkets();setInterval(loadMarkets,15000);
+loadMarkets();setInterval(()=>{if(!document.hidden)loadMarkets()},15000);
 
 /* ecosystem desks: credit + governor (browser demo mirrors FHE contracts) */
 $("creditCheck").onclick=()=>{
@@ -437,7 +437,7 @@ $("tallyVotes").onclick=()=>{
   $("voteOut").textContent=`Tallied: ${fmt(f)} for, ${fmt(a)} against. Only the totals opened; every individual weight stays sealed.`;
   return true;
 };
-[["collateral","creditCheck"],["debt","creditCheck"]].forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
+[["collateral","creditCheck"],["debt","creditCheck"],["voteWeight","voteFor"]].forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();$(button).click()}
 }));
 

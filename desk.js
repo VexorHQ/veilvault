@@ -142,7 +142,7 @@ on("creditCheck",()=>{
     ?`Eligible. Borrow limit ${fmt(limit)} cUSDT opened; your collateral and debt stayed sealed.`
     :"Not eligible at 70% LTV. Only the decision opened — collateral and debt stayed sealed.";
 });
-enter("collateral","creditCheck");enter("debt","creditCheck");
+enter("collateral","creditCheck");enter("debt","creditCheck");enter("voteWeight","voteFor");
 
 /* governor */
 if($("voteFor")){

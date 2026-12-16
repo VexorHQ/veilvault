@@ -17,6 +17,7 @@ async function loadPrice(){
     const j=await r.json();
     bnbUsd=parseFloat(j.lastPrice);
     const ch=parseFloat(j.priceChangePercent);
+    if(!Number.isFinite(bnbUsd)||bnbUsd<=0||!Number.isFinite(ch))throw new Error("price");
     $("bnbPrice").textContent=fmtUsd(bnbUsd);
     $("rowBnbPrice").textContent=fmtUsd(bnbUsd);
     const el=$("bnbChange");
@@ -55,8 +56,13 @@ async function readBalance(addr){
   const whole=wei/10n**18n, frac=(wei%10n**18n).toString().padStart(18,"0").slice(0,6).replace(/0+$/,"");
   return whole.toString()+(frac?"."+frac:"");
 }
+let connecting=false;
 async function connect(){
+  if(connecting)return;connecting=true;
   const out=$("assetsOut");
+  try{await connectInner(out)}finally{connecting=false}
+}
+async function connectInner(out){
   if(!window.ethereum){out.textContent="No wallet found in this browser. Install a BSC wallet, or explore the desks — the judge demo needs no wallet.";return}
   try{
     const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
@@ -76,7 +82,8 @@ async function connect(){
     $("connect").textContent=short(account);
     if(chain!=="0x61"){out.textContent="Connected, but not on BSC testnet (chain 97). Switch network to read your tBNB balance.";return}
     $("tbnbBal").textContent="Reading…";
-    const bal=await readBalance(account);
+    const acct=account,bal=await readBalance(acct);
+    if(account!==acct)return; /* account switched mid-read */
     $("tbnbBal").textContent=bal+" tBNB";
     $("rowTbnbAvail").textContent=bal;
     $("rowTbnbTotal").textContent=bal;

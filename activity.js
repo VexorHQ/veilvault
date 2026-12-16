@@ -22,7 +22,9 @@ $("exportBtn").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringi
 $("addAlert").onclick=()=>{const v=Number($("alertPx").value);
  if(!Number.isFinite(v)||v<=0||v>1e7){$("alertOut").textContent="Enter a price above zero, within sane bounds.";$("alertPx").setAttribute("aria-invalid","true");return}
  $("alertPx").setAttribute("aria-invalid","false");
- alerts.push({dir:$("dir").value==="above"?"above":"below",px:v,hit:false});save();renderAlerts();$("alertOut").textContent="Alert armed in this browser."};
+ const dir=$("dir").value==="above"?"above":"below";
+ if(alerts.some(a=>a.dir===dir&&a.px===v&&!a.hit)){$("alertOut").textContent="That alert is already armed.";return}
+ alerts.push({dir,px:v,hit:false});save();renderAlerts();$("alertOut").textContent=`Alert armed: BNB ${dir} $${v.toFixed(2)}.`};
 $("alertPx").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addAlert").click()}});
 async function tick(){try{const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=BNBUSDT");
  if(!r.ok)throw new Error(r.status);const j=await r.json();px=Number(j.price);
@@ -30,14 +32,24 @@ async function tick(){try{const r=await fetch("https://data-api.binance.vision/a
  $("bnbPrice").classList.remove("feed-off");$("bnbPrice").textContent="$"+px.toFixed(2);
  let changed=false;alerts.forEach(a=>{if(!a.hit&&((a.dir==="below"&&px<a.px)||(a.dir==="above"&&px>a.px))){a.hit=true;changed=true;$("alertOut").textContent=`Alert triggered: BNB ${a.dir} ${a.px}, now $${px.toFixed(2)}.`}});
  if(changed){save();renderAlerts()}}catch(e){$("bnbPrice").classList.add("feed-off");$("bnbPrice").textContent="Feed unavailable"}}
+let connectedAccount=null;
 $("connect").onclick=async()=>{const btn=$("connect");
+ if(connectedAccount){$("walletOut").textContent="Connected: "+connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4)+" on BSC testnet.";return}
  if(!window.ethereum){$("walletOut").textContent="No wallet found in this browser.";return}
- btn.disabled=true;
+ btn.disabled=true;const label=btn.textContent;btn.textContent="Connecting…";
  try{const a=await window.ethereum.request({method:"eth_requestAccounts"});
-  if(!a||!a[0]){$("walletOut").textContent="Wallet returned no account.";return}
-  btn.textContent=a[0].slice(0,6)+"…"+a[0].slice(-4);
-  const chain=await window.ethereum.request({method:"eth_chainId"});
-  $("walletOut").textContent=chain==="0x61"?"Connected on BSC testnet.":"Connected, but not on BSC testnet (chain 97).";
- }catch(e){$("walletOut").textContent="Connection rejected — nothing was sent."}
+  if(!a||!a[0])throw new Error("no account");
+  let chain=await window.ethereum.request({method:"eth_chainId"});
+  if(chain!=="0x61"){try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});chain=await window.ethereum.request({method:"eth_chainId"})}
+   catch(e){if(e&&e.code===4902){try{await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x61",chainName:"BNB Smart Chain Testnet",nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],blockExplorerUrls:["https://testnet.bscscan.com"]}]});chain=await window.ethereum.request({method:"eth_chainId"})}catch(_){}}}}
+  connectedAccount=a[0];btn.textContent=a[0].slice(0,6)+"…"+a[0].slice(-4);
+  $("walletOut").textContent=chain==="0x61"?"Connected on BSC testnet.":"Connected, but not on BSC testnet (chain 97). Switch network in your wallet.";
+ }catch(e){btn.textContent=label;$("walletOut").textContent="Connection rejected — nothing was sent."}
  finally{btn.disabled=false}};
+if(window.ethereum&&window.ethereum.on){
+ window.ethereum.on("accountsChanged",accs=>{connectedAccount=accs&&accs[0]?accs[0]:null;
+  $("connect").textContent=connectedAccount?connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4):"Connect wallet";
+  $("walletOut").textContent=connectedAccount?"Account switched in wallet.":"Wallet disconnected."});
+ window.ethereum.on("chainChanged",chain=>{if(connectedAccount)$("walletOut").textContent=chain==="0x61"?"Connected on BSC testnet.":"Network changed away from BSC testnet (chain 97)."});
+}
 render();renderAlerts();tick();setInterval(tick,15000);

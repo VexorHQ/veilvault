@@ -27,8 +27,13 @@ async function readBalance(addr){
   const whole=wei/10n**18n, frac=(wei%10n**18n).toString().padStart(18,"0").slice(0,6).replace(/0+$/,"");
   return whole.toString()+(frac?"."+frac:"")+" tBNB";
 }
+let connecting=false;
 async function connect(){
+  if(connecting)return;connecting=true;
   const out=$("walletPageOut");
+  try{await connectInner(out)}finally{connecting=false}
+}
+async function connectInner(out){
   if(!window.ethereum){out.textContent="No wallet found in this browser. Install a BSC wallet, or explore the desks — the judge demo needs no wallet.";return}
   try{
     const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
@@ -49,7 +54,9 @@ async function connect(){
     $("walletConnect").textContent="Refresh balance";
     if(chain!=="0x61"){out.textContent="Connected, but not on BSC testnet (chain 97). Switch network to read your tBNB balance.";return}
     $("tbnbBal").textContent="Reading…";
-    $("tbnbBal").textContent=await readBalance(account);
+    const acct=account,bal=await readBalance(acct);
+    if(account!==acct)return; /* account switched mid-read: never show stale balance */
+    $("tbnbBal").textContent=bal;
     out.textContent="Connected on BSC testnet. Public tBNB read from chain; confidential balances stay sealed until you open them.";
   }catch(e){
     out.textContent=e&&e.code===4001?"Connection rejected in wallet. Nothing was shared.":"Could not read balance right now. Your sealed balances were not touched.";

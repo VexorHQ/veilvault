@@ -211,7 +211,7 @@ footer nav{flex-wrap:wrap}
 
 /* v12 mobile bug audit */
 .order-pane .panel-head{padding-left:0;padding-right:0}
-.feed a,.eco-panel td a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;white-space:nowrap}
+td a,.feed a,.eco-panel td a{display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;white-space:nowrap}
 footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 0}
 .bottom a.on{color:var(--yellow)}
 @media(max-width:900px){
