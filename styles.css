@@ -224,3 +224,11 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 
 }
 @media(max-width:900px){.chart-tools{gap:6px}.tf{min-width:40px;padding:6px 4px}.chart-tools .tool-sep,.chart-tools>span.on{display:none}}
 @media(max-width:360px){.chart-tools{gap:2px;padding:9px 10px}.tf{min-width:36px}.chart-live{font-size:11px}}
+
+/* live chart movement: pulsing live dot + price tick flash */
+.chart-live i{animation:livepulse 1.6s ease-in-out infinite}
+.chart-live.off i{animation:none}
+@keyframes livepulse{50%{opacity:.2}}
+.tick-flash{animation:tickflash .45s ease-out}
+@keyframes tickflash{0%{opacity:.3}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.chart-live i,.tick-flash{animation:none}}
