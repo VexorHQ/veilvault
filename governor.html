@@ -2,13 +2,14 @@
 <title>Private Governor — VeilVault Exchange</title>
 <meta name="description" content="Vote weights sealed; only the totals open at close. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Private Governor — VeilVault Exchange"><meta property="og:description" content="Vote weights sealed; only the totals open at close."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=15"><link rel="stylesheet" href="pages.css?v=15">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=16"><link rel="stylesheet" href="pages.css?v=16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
+<a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html" class="on" aria-current="page">Governor</a><a href="index.html#leakage">Leakage</a></nav>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html" class="on" aria-current="page">Governor</a><a href="wallet.html">Wallet</a><a href="index.html#leakage">Leakage</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -22,7 +23,7 @@
  </dl>
 </div>
 <p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
-<main class="desk-page">
+<main class="desk-page" id="main">
  <aside class="panel order-panel desk-form" aria-label="Private Governor panel">
   <section class="order-pane" id="pane-governor" role="tabpanel">
    <h1>Private governor</h1>
@@ -42,6 +43,10 @@
   <div class="panel">
    <div class="panel-head"><span>How Governor works</span><span class="tag">FHE</span></div>
    <ol class="desk-steps"><li>Cast a vote with an encrypted weight</li><li>Tally accumulates on ciphertext, nobody reads individual weight</li><li>Direction is public, weight is not — stated plainly</li><li>Close: only for/against totals open with KMS proof</li><li>Whales cannot be targeted for how much they voted</li></ol>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Privacy boundary</span><span class="tag">What stays sealed</span></div>
+   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>Individual vote weights</p></div><div class="public"><h3>Public on-chain</h3><p>Vote direction, voter count, final totals</p></div></div>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
@@ -68,4 +73,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html">OTC</a><a href="credit.html" class="on">More</a></nav>
-<script src="desk.js?v=15"></script></body></html>
+<script src="desk.js?v=16"></script></body></html>

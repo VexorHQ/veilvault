@@ -36,3 +36,9 @@ Note: the Zama testnet relayer input-proof step occasionally times out; retrying
 - PrivateGovernor `0x86601c22598e9cb744dd83f7a72068d180e56f89` — sealed weights, totals opened 120 for / 45 against, weights never opened
 Reproduce: `cd contracts && DEPLOYER_KEY=<testnet key> node scripts/ecosystem.mjs` (governor deadline ~300s).
 Honest limits: governor vote direction is public calldata (weight sealed); credit limit stored scaled x100 because FHE has no division; settlement assets are abstract units, not yet cUSDT/ERC-7984 escrow.
+
+## Wallet page (v16)
+`wallet.html`: connect BSC testnet wallet, public tBNB balance read live from chain
+RPC, confidential cUSDT/desk balances sealed by default with owner-only open toggle.
+Honest state: no cUSDT escrow yet, so opening shows the sealed state, never an
+invented amount. Static check: `node tools/check.mjs`. Submission pack: `SUBMISSION.md`.

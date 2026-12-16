@@ -2,13 +2,14 @@
 <title>Private OTC Block — VeilVault Exchange</title>
 <meta name="description" content="Block size and limit encrypted; match checked without showing the market. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Private OTC Block — VeilVault Exchange"><meta property="og:description" content="Block size and limit encrypted; match checked without showing the market."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=15"><link rel="stylesheet" href="pages.css?v=15">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=16"><link rel="stylesheet" href="pages.css?v=16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
+<a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html" class="on" aria-current="page">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="index.html#leakage">Leakage</a></nav>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html" class="on" aria-current="page">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="index.html#leakage">Leakage</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -22,7 +23,7 @@
  </dl>
 </div>
 <p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
-<main class="desk-page">
+<main class="desk-page" id="main">
  <aside class="panel order-panel desk-form" aria-label="Private OTC Block panel">
   <section class="order-pane" id="pane-otc" role="tabpanel">
    <h1>Private OTC block</h1>
@@ -44,6 +45,10 @@
   <div class="panel">
    <div class="panel-head"><span>How OTC works</span><span class="tag">FHE</span></div>
    <ol class="desk-steps"><li>Both sides seal size and limit price</li><li>FHE checks size equality and price-within-limit on ciphertext</li><li>No match: neither side learns the other's numbers</li><li>Match: escrow settles both sides, limits stay sealed</li><li>The public order book never sees the block</li></ol>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Privacy boundary</span><span class="tag">What stays sealed</span></div>
+   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>Size and limit price on both sides</p></div><div class="public"><h3>Public on-chain</h3><p>Escrow presence and final settlement</p></div></div>
   </div>
   <div class="panel">
    <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
@@ -69,5 +74,5 @@
  <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html" class="on" aria-current="page">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
-<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html" class="on">OTC</a><a href="credit.html">More</a></nav>
-<script src="desk.js?v=15"></script></body></html>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html" class="on">OTC</a><a href="wallet.html">Wallet</a></nav>
+<script src="desk.js?v=16"></script></body></html>

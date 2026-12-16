@@ -232,3 +232,60 @@ footer nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 
 .tick-flash{animation:tickflash .45s ease-out}
 @keyframes tickflash{0%{opacity:.3}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.chart-live i,.tick-flash{animation:none}}
+
+/* v16 modern exchange shell — solid colours, no gradient, one identity all pages */
+:root{--bg:#07090c;--panel:#10141a;--panel2:#151b23;--line:#202833;--line2:#2d3746;--text:#f2f5f8;--muted:#9aa7b8;--faint:#8492a6;--radius:16px;--shadow:0 18px 50px rgba(0,0,0,.34)}
+body{font-size:14px;line-height:1.5;letter-spacing:-.005em}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--yellow);color:#181a20;font-weight:700;padding:12px 16px;border-radius:10px;transition:top 160ms var(--ease)}
+.skip:focus{top:12px}
+.topbar{height:60px;padding:0 20px;gap:28px;background:rgba(13,17,23,.92);border-bottom:1px solid var(--line)}
+.brand{font-size:18px}.brand img{border-radius:8px}
+.topbar nav{gap:6px}.topbar nav a{padding:9px 12px;border-radius:999px;min-height:40px}
+.topbar nav a:hover{background:var(--panel2)}.topbar nav a.on{color:#181a20;background:var(--yellow);font-weight:700}
+.netpill{border:1px solid var(--line2);border-radius:999px;padding:7px 11px;background:var(--panel)}
+.btn{border-radius:10px;padding:10px 18px}
+.btn.wide{min-height:50px;font-size:15px;border-radius:12px}
+.tickerbar{padding:14px 20px;gap:34px;background:var(--panel)}
+.tick-pair strong{font-size:20px;letter-spacing:-.02em}.tick-last strong{font-size:24px;letter-spacing:-.03em}
+.exchange{gap:10px;padding:12px;max-width:1440px;margin:0 auto}
+.panel{border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-head{padding:15px 18px;font-size:14px}
+.tag{border-radius:999px;padding:4px 9px;font-size:10.5px}
+.center{gap:10px}.below{gap:10px;padding:0 12px 12px;max-width:1440px;margin:0 auto}
+.order-tabs{gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+.order-tabs button{border-radius:10px;padding:11px 4px;background:var(--panel2)}
+.order-tabs button.on{color:#181a20;background:var(--yellow);box-shadow:none;font-weight:800}
+.order-pane{padding:20px}
+.order-pane h1,.order-pane h2{font-size:24px;line-height:1.15;letter-spacing:-.03em;margin-bottom:8px}
+.pane-sub{font-size:14px;line-height:1.55}
+label{font-size:12.5px;margin-bottom:14px}
+input{border-radius:12px;padding:13px 14px;background:#0c1016;transition:border-color 140ms ease,box-shadow 140ms ease}
+input:focus{box-shadow:0 0 0 3px rgba(240,185,11,.18)}
+.pct-row button{border-radius:9px}
+.out:not(:empty){border-radius:12px;padding:13px 14px}
+.steps-guide{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 16px;list-style:none;padding:0}
+.steps-guide li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.steps-guide b{display:block;color:var(--yellow);font-size:11px;margin-bottom:3px}
+.desk-list a{margin:4px 8px;border-bottom:0}
+.mkt-list li{border-radius:10px;margin:2px 6px}
+.chart-tools{padding:12px 16px}.ohlc-line{padding:9px 16px 0}
+th,td{padding:11px 16px}
+.feed li{padding:12px 18px}
+.handoff a{border-radius:999px}
+footer{max-width:1440px;margin:0 auto;padding:24px 20px 96px}
+.privacy-boundary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.privacy-boundary>div{border:1px solid var(--line);border-radius:14px;padding:14px;background:#0c1016}
+.privacy-boundary h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.privacy-boundary .sealed h3{color:var(--yellow)}.privacy-boundary .public h3{color:var(--green)}
+.privacy-boundary p{color:var(--muted)}
+@media(max-width:900px){
+ .topbar{height:56px;padding:0 14px}.tickerbar{padding:12px 14px}
+ .exchange{padding:8px;gap:8px}.below{padding:0 8px 8px;gap:8px}
+ .order-pane{padding:18px}.order-pane h1,.order-pane h2{font-size:23px}
+ .bottom{left:10px;right:10px;bottom:10px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);padding-bottom:0}
+ .bottom a{padding:14px 2px;font-size:12px}
+ footer{padding-bottom:110px}
+ .privacy-boundary{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.skip{transition:none}}
+.bottom a:first-child{color:var(--muted)}.bottom a.on{color:var(--yellow)}

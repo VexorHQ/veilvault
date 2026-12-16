@@ -2,13 +2,14 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=15">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
+<a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="#"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
+ <nav aria-label="Exchange"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Code</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -27,7 +28,7 @@
 </div>
 <p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
 
-<main class="exchange" id="trade">
+<main class="exchange" id="main">
  <!-- LEFT: markets -->
  <aside class="panel markets" aria-label="Markets">
   <div class="panel-head"><span>Markets</span><span class="tag">Spot</span></div>
@@ -107,6 +108,7 @@
    <div id="auction" class="anchor"></div>
    <h1>Sealed-bid auction</h1>
    <p class="pane-sub">Bid encrypted. Uniform deposit reveals nothing. Winner computed on ciphertext. <span class="tag">FHE contract live · browser demo</span></p>
+   <ol class="steps-guide" aria-label="How sealing works"><li><b>1 · Enter</b>Your number stays on this device</li><li><b>2 · Encrypt</b>It becomes an euint64 ciphertext</li><li><b>3 · Settle</b>Only the result opens on-chain</li></ol>
    <label>Your bid <span class="unit">cUSDT</span><input id="bid" type="number" inputmode="decimal" min="1" max="5000" step="any" value="4200" autocomplete="off"></label>
    <div class="pct-row" role="group" aria-label="Bid as share of cap"><button type="button" data-pct="25">25%</button><button type="button" data-pct="50">50%</button><button type="button" data-pct="75">75%</button><button type="button" data-pct="100">Max</button></div>
    <label>Uniform deposit cap <span class="unit">same for everyone</span><input value="5,000 cUSDT" readonly tabindex="-1" aria-label="Uniform deposit cap, 5,000 cUSDT, same for everyone"></label>
@@ -255,5 +257,5 @@
  <nav><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
-<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html">OTC</a><a href="credit.html">More</a></nav>
-<script src="app.js?v=15"></script></body></html>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html">OTC</a><a href="wallet.html">Wallet</a></nav>
+<script src="app.js?v=16"></script></body></html>

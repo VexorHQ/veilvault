@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet — VeilVault Exchange</title>
+<meta name="description" content="Public tBNB balance beside sealed confidential balances. Only you can open them. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Wallet — VeilVault Exchange"><meta property="og:description" content="Public tBNB balance beside sealed confidential balances. Only you can open them."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=16"><link rel="stylesheet" href="pages.css?v=16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
+<body>
+<a class="skip" href="#main">Skip to desk</a>
+<header class="topbar">
+ <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html" class="on" aria-current="page">Wallet</a><a href="index.html#leakage">Leakage</a></nav>
+ <span class="netpill"><i></i>BSC testnet</span>
+ <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
+</header>
+<div class="tickerbar" aria-label="Desk status">
+ <div class="tick-pair"><strong>Wallet</strong><small>confidential balances</small></div>
+ <div class="tick-last"><strong class="yellow">Zama FHE</strong><small>euint64 · computed on ciphertext</small></div>
+ <dl class="tick-stats">
+  <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
+  <div><dt>Contract</dt><dd><a class="mono tick-link" target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">0xcfc2…6b88 ↗</a></dd></div>
+  <div class="tick-hide"><dt>Status</dt><dd><span class="live"><i></i>FHE contract live</span></dd></div>
+ </dl>
+</div>
+<p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
+<main class="desk-page" id="main">
+ <aside class="panel order-panel desk-form" aria-label="Wallet panel">
+  <section class="order-pane">
+   <h1>Your vault wallet</h1>
+   <p class="pane-sub">Public balance in the open. Confidential balances sealed by default — opening them is your choice, never the market's. <span class="tag">BSC testnet · 97</span></p>
+   <ol class="steps-guide" aria-label="Wallet steps"><li><b>1 · Connect</b>BSC testnet wallet</li><li><b>2 · Read</b>Public tBNB from chain</li><li><b>3 · Open</b>Sealed balances, only you</li></ol>
+   <div class="avail wallet-balances">
+    <div><span>Account</span><b id="walletAddr">Not connected</b></div>
+    <div><span>tBNB · public</span><b id="tbnbBal">—</b></div>
+    <div><span>cUSDT · confidential</span><b id="cusdtBal" class="yellow">Sealed</b></div>
+    <div><span>Vault positions · 6 desks</span><b id="posBal" class="yellow">Sealed</b></div>
+   </div>
+   <button type="button" class="btn btn-yellow wide" id="walletConnect">Connect &amp; read balance</button>
+   <button type="button" class="btn btn-ghost wide" id="toggleSealed" aria-pressed="false" style="margin-top:10px">Open sealed balances</button>
+   <p id="walletPageOut" class="out" role="status" aria-live="polite"></p>
+   <p class="small">Honest state: tBNB is read live from BSC testnet. Confidential balances are ERC-7984-style sealed values; this demo mirror has no cUSDT escrow yet, so opening shows the sealed state, not an invented amount.</p>
+  </section>
+ </aside>
+ <section class="desk-info">
+  <div class="panel">
+   <div class="panel-head"><span>Balances by desk</span><span class="tag">One vault identity</span></div>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Desk</th><th>Balance / position</th><th>Visibility</th><th></th></tr></thead>
+    <tbody>
+     <tr><td><strong>Auction</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Sealed until settle</td><td><a href="auction.html">Open →</a></td></tr>
+     <tr><td><strong>WickShield</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Trigger sealed</td><td><a href="shield.html">Open →</a></td></tr>
+     <tr><td><strong>OTC</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Size + limit sealed</td><td><a href="otc.html">Open →</a></td></tr>
+     <tr><td><strong>Treasury</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Cap sealed, one bit</td><td><a href="treasury.html">Open →</a></td></tr>
+     <tr><td><strong>Credit</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Collateral sealed</td><td><a href="credit.html">Open →</a></td></tr>
+     <tr><td><strong>Governor</strong></td><td><span class="redact" aria-label="sealed"></span></td><td>Weight sealed</td><td><a href="governor.html">Open →</a></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><span>Privacy boundary</span><span class="tag">What stays sealed</span></div>
+   <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>cUSDT balance, desk positions, bid/trigger/limit/cap amounts</p></div><div class="public"><h3>Public on-chain</h3><p>Wallet address, tBNB balance, timing, settlement results</p></div></div>
+  </div>
+  <div class="panel proof-box desk-proof">
+   <strong>Vault core on BSC testnet</strong>
+   <p>Registry + audit log of outcome hashes, never amounts. Your balances belong to the same vault identity across all six desks.</p>
+   <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Vault core contract ↗</a>
+  </div>
+ </section>
+</main>
+<footer>
+ <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
+ <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html" class="on" aria-current="page">Wallet</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
+</footer>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="otc.html">OTC</a><a href="wallet.html" class="on">Wallet</a></nav>
+<script src="wallet.js?v=16"></script></body></html>
