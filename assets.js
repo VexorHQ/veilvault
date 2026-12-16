@@ -36,7 +36,7 @@ function setSealed(v){
   $("toggleSealed").textContent=v?"Open sealed":"Seal again";
   $("toggleSealed").setAttribute("aria-pressed",String(!v));
   $("cusdtBal").textContent=v?"Sealed":"Sealed · no cUSDT escrow yet";
-  $("posBal").textContent=v?"Sealed · 6 desks":"Sealed · demo mirror";
+  $("posBal").textContent=v?"Sealed · 9 desks":"Sealed · demo mirror";
   $("ovTotal").textContent=v?"Private":(tbnbAmount!==null&&bnbUsd!==null?fmtUsd(tbnbAmount*bnbUsd)+" public + sealed":"Private + sealed");
   $("ovSub").textContent=v
     ?"Sealed balances are never totalled in public. Connect to read your public tBNB; confidential amounts stay sealed until you open them."
@@ -114,7 +114,7 @@ if(window.ethereum&&window.ethereum.on){
 const ACTIONS={
   deposit:{title:"Deposit tBNB",body:()=>"Deposit is a plain testnet transfer to your own address. Connect first so the address shown is yours, then fund it from the official BNB testnet faucet. Confidential cUSDT deposit opens when escrow lands — it is not faked here."},
   withdraw:{title:"Withdraw",body:()=>"Nothing to withdraw from VeilVault custody: this demo mirror holds no escrow. Auction deposits are uniform 0.001 tBNB on-chain and losing deposits refund at settle; your tBNB never leaves your wallet here."},
-  transfer:{title:"Transfer between desks",body:()=>"One vault identity serves all six desks, so there is no transfer step to fake. Open a desk and your sealed position is already there: Auction, WickShield, OTC, Treasury, Credit, Governor."}
+  transfer:{title:"Transfer between desks",body:()=>"One vault identity serves all nine desks, so there is no transfer step to fake. Open a desk and your sealed position is already there: Auction, WickShield, OTC, Treasury, Credit, Governor, Limit, Yield, Invoice."}
 };
 document.querySelectorAll("[data-action]").forEach(btn=>{
   btn.onclick=()=>{

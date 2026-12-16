@@ -1,15 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Confidential Invoice Factoring — VeilVault Exchange</title>
-<meta name="description" content="Confidential desk, computed on ciphertext. Computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
-<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Confidential Invoice Factoring — VeilVault Exchange"><meta property="og:description" content="Confidential desk, computed on ciphertext."><meta property="og:type" content="website">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=25"><link rel="stylesheet" href="pages.css?v=25">
+<meta name="description" content="Invoice amount and customer sealed; advance checked against the 85% cap on ciphertext. Browser demo, contract next.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Confidential Invoice Factoring — VeilVault Exchange"><meta property="og:description" content="Invoice amount and customer sealed; advance checked against the 85% cap on ciphertext. Browser demo, contract next."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=26"><link rel="stylesheet" href="pages.css?v=26">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
 <a class="skip" href="#main">Skip to desk</a>
 <header class="topbar">
  <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
- <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a></nav>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="limit.html">Limit</a><a href="yield.html">Yield</a><a href="invoice.html" class="on" aria-current="page">Invoice</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html">Privacy</a><a href="index.html#leakage">Leakage</a></nav>
  <span class="netpill"><i></i>BSC testnet</span>
  <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
 </header>
@@ -26,7 +26,7 @@
 <main class="desk-page" id="main">
  <aside class="panel order-panel desk-form" aria-label="Confidential Invoice Factoring panel">
   <section class="order-pane" id="pane-invoice" role="tabpanel">
-   <h1>confidential invoice factoring</h1>
+   <h1>Confidential invoice factoring</h1>
    <p class="pane-sub">Invoice amount + discount sealed. Funders check eligibility on ciphertext without seeing your receivables book. <span class="tag">New desk · browser demo, contract next</span></p>
    <label>Invoice amount <span class="unit">encrypted · cUSDT</span><input id="invAmount" type="number" inputmode="decimal" min="1" step="any" value="20000" autocomplete="off"></label><label>Advance requested <span class="unit">encrypted · cUSDT</span><input id="invAdvance" type="number" inputmode="decimal" min="1" step="any" value="16000" autocomplete="off"></label><label>Days to maturity <span class="unit">encrypted · days</span><input id="invDays" type="number" inputmode="decimal" min="1" step="any" value="45" autocomplete="off"></label>
    <button type="button" class="btn btn-green wide" id="invCheck">Check advance</button>
@@ -35,7 +35,7 @@
   <div class="avail">
    <div><span>Available</span><b>— cUSDT</b></div>
    <div><span>Network</span><b>BSC testnet · 97</b></div>
-   <div><span>Proof</span><b class="yellow">KMS verified on-chain</b></div>
+   <div><span>Proof</span><b class="yellow">Demo · contract next</b></div>
   </div>
  </aside>
  <section class="desk-info">
@@ -57,7 +57,7 @@
   <div class="panel proof-box desk-proof"><strong>Honest status</strong><p>New ecosystem desk. Browser demo mirrors the planned FHE contract; no on-chain proof claimed yet. The six proven desks keep their proofs.</p><a href="activity.html">Proof explorer →</a></div>
   <div class="panel">
    <div class="panel-head"><span>Other confidential desks</span><span class="tag">One vault</span></div>
-   <ul class="desk-list"><li><a href="auction.html"><b>AUCTION</b><span>Bid encrypted, winner computed on ciphertext, losing bids sealed forever.</span><em>Open →</em></a></li><li><a href="shield.html"><b>WICKSHIELD</b><span>A stop-loss nobody can hunt</span><em>Open →</em></a></li><li><a href="otc.html"><b>OTC</b><span>Block size and limit encrypted</span><em>Open →</em></a></li><li><a href="treasury.html"><b>TREASURY</b><span>Budget and amount encrypted</span><em>Open →</em></a></li><li><a href="governor.html"><b>GOVERNOR</b><span>Vote direction + weights sealed</span><em>Open →</em></a></li></ul>
+   <ul class="desk-list"><li><a href="auction.html"><b>AUCTION</b><span>Bid encrypted, winner computed on ciphertext, losing bids sealed forever.</span><em>Open →</em></a></li><li><a href="shield.html"><b>WICKSHIELD</b><span>A stop-loss nobody can hunt</span><em>Open →</em></a></li><li><a href="otc.html"><b>OTC</b><span>Block size and limit encrypted</span><em>Open →</em></a></li><li><a href="treasury.html"><b>TREASURY</b><span>Budget and amount encrypted</span><em>Open →</em></a></li><li><a href="credit.html"><b>CREDIT</b><span>Collateral and debt sealed, limit opened</span><em>Open →</em></a></li><li><a href="governor.html"><b>GOVERNOR</b><span>Vote direction + weights sealed</span><em>Open →</em></a></li><li><a href="limit.html"><b>LIMIT</b><span>Limit price + size sealed, no book footprint</span><em>Open →</em></a></li><li><a href="yield.html"><b>YIELD</b><span>Capital and allocation weights sealed</span><em>Open →</em></a></li></ul>
   </div>
  </section>
 </main>
@@ -67,4 +67,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="desk.js?v=25"></script></body></html>
+<script src="desk.js?v=26"></script></body></html>

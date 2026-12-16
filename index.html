@@ -2,7 +2,7 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=25">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=26">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
 <body>
@@ -42,6 +42,9 @@
    <li><a href="treasury.html"><b>TREASURY</b><span>Spend cap</span><em>1 bit</em></a></li>
    <li><a href="credit.html"><b>CREDIT</b><span>Private vault</span><em>70% LTV</em></a></li>
    <li><a href="governor.html"><b>GOVERNOR</b><span>Sealed votes</span><em>Totals only</em></a></li>
+   <li><a href="limit.html"><b>LIMIT</b><span>Sealed limit order</span><em>Demo</em></a></li>
+   <li><a href="yield.html"><b>YIELD</b><span>Private allocation</span><em>Demo</em></a></li>
+   <li><a href="invoice.html"><b>INVOICE</b><span>Confidential factoring</span><em>Demo</em></a></li>
   </ul>
   <div class="proof-box">
    <strong>Ecosystem settled on BSC testnet</strong>
@@ -102,6 +105,9 @@
    <button type="button" role="tab" aria-selected="false" data-tab="treasury" aria-controls="pane-treasury">Treasury</button>
    <button type="button" role="tab" aria-selected="false" data-tab="credit" aria-controls="pane-credit">Credit</button>
    <button type="button" role="tab" aria-selected="false" data-tab="governor" aria-controls="pane-governor">Governor</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="limit" aria-controls="pane-limit">Limit</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="yield" aria-controls="pane-yield">Yield</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="invoice" aria-controls="pane-invoice">Invoice</button>
   </div>
 
   <section class="order-pane" id="pane-auction" role="tabpanel">
@@ -174,6 +180,39 @@
    <p id="voteOut" class="out" role="status"></p>
   </section>
 
+  <section class="order-pane" id="pane-limit" role="tabpanel" hidden>
+   <div id="limit" class="anchor"></div>
+   <h2>Sealed limit order</h2>
+   <p class="pane-sub">Limit price + size sealed. Fills only when the market crosses your hidden level — no order-book footprint to front-run. <span class="tag">New desk · browser demo, contract next</span></p>
+   <label>Limit price <span class="unit">encrypted · USDT</span><input id="limitPrice" type="number" inputmode="decimal" min="1" step="any" value="600" autocomplete="off"></label>
+   <label>Order size <span class="unit">encrypted · BNB</span><input id="limitSize" type="number" inputmode="decimal" min="1" step="any" value="25" autocomplete="off"></label>
+   <label>Market price now <span class="unit">public · USDT</span><input id="marketPrice" type="number" inputmode="decimal" min="1" step="any" value="610" autocomplete="off"></label>
+   <button type="button" class="btn btn-green wide" id="limitCheck">Check fill</button>
+   <p id="limitOut" class="out" role="status"></p>
+  </section>
+
+  <section class="order-pane" id="pane-yield" role="tabpanel" hidden>
+   <div id="yield" class="anchor"></div>
+   <h2>Private yield allocation</h2>
+   <p class="pane-sub">Allocation weights sealed across strategies. Rebalance checks run on ciphertext; competitors never see your book. <span class="tag">New desk · browser demo, contract next</span></p>
+   <label>Capital <span class="unit">encrypted · cUSDT</span><input id="yieldCapital" type="number" inputmode="decimal" min="1" step="any" value="50000" autocomplete="off"></label>
+   <label>Strategy weight <span class="unit">encrypted · %</span><input id="yieldWeight" type="number" inputmode="decimal" min="1" max="100" step="any" value="40" autocomplete="off"></label>
+   <label>Risk cap <span class="unit">encrypted · %</span><input id="yieldCap" type="number" inputmode="decimal" min="1" max="100" step="any" value="60" autocomplete="off"></label>
+   <button type="button" class="btn btn-green wide" id="yieldCheck">Check allocation</button>
+   <p id="yieldOut" class="out" role="status"></p>
+  </section>
+
+  <section class="order-pane" id="pane-invoice" role="tabpanel" hidden>
+   <div id="invoice" class="anchor"></div>
+   <h2>Confidential invoice factoring</h2>
+   <p class="pane-sub">Invoice amount and customer sealed. Advance checked against the 85% cap on ciphertext; only the decision opens. <span class="tag">New desk · browser demo, contract next</span></p>
+   <label>Invoice amount <span class="unit">encrypted · cUSDT</span><input id="invAmount" type="number" inputmode="decimal" min="1" step="any" value="20000" autocomplete="off"></label>
+   <label>Advance requested <span class="unit">encrypted · cUSDT</span><input id="invAdvance" type="number" inputmode="decimal" min="1" step="any" value="16000" autocomplete="off"></label>
+   <label>Maturity <span class="unit">days</span><input id="invDays" type="number" inputmode="decimal" min="1" step="any" value="45" autocomplete="off"></label>
+   <button type="button" class="btn btn-green wide" id="invCheck">Check advance</button>
+   <p id="invOut" class="out" role="status"></p>
+  </section>
+
   <div class="avail">
    <div><span>Available</span><b>— cUSDT</b></div>
    <div><span>Network</span><b>BSC testnet · 97</b></div>
@@ -195,7 +234,10 @@
     <tr><td><strong>Treasury</strong></td><td>Cap, amount, cumulative</td><td>One bit: within</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcbb818251fa5d97b5b080fad7066e9ff9af6076f">Contract ↗</a></td></tr>
     <tr><td><strong>Credit</strong></td><td>Collateral, debt</td><td>Eligible, limit 7,000</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x884ab0c711ad08af7d8e659c9baedd5136348eaa">Contract ↗</a></td></tr>
     <tr><td><strong>Governor</strong></td><td>Vote direction + weights</td><td>Totals 120 / 45</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x7891309a431c7d769ed00fc1515d2f8ba25bde5e">Contract ↗</a></td></tr>
-    <tr><td><strong>Vault core</strong></td><td>—</td><td>5 desks, 5 audit entries</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
+    <tr><td><strong>Limit</strong></td><td>Limit price, size</td><td>Fill bit, size at execution</td><td>Demo · contract next</td></tr>
+    <tr><td><strong>Yield</strong></td><td>Capital, weights, risk cap</td><td>One bit: within cap</td><td>Demo · contract next</td></tr>
+    <tr><td><strong>Invoice</strong></td><td>Invoice amount, customer</td><td>Eligible bit, advance</td><td>Demo · contract next</td></tr>
+    <tr><td><strong>Vault core</strong></td><td>—</td><td>Registry, 6 audit entries</td><td><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">Contract ↗</a></td></tr>
    </tbody></table></div>
  </div>
  <div class="panel eco-panel">
@@ -258,4 +300,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="index.html" class="on" aria-current="page">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="wallet.html">Wallet</a></nav>
-<script src="app.js?v=25"></script></body></html>
+<script src="app.js?v=26"></script></body></html>

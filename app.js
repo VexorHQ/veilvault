@@ -352,7 +352,7 @@ const timer=setInterval(()=>{
 document.querySelectorAll(".order-tabs button").forEach(btn=>{
   btn.onclick=()=>{
     document.querySelectorAll(".order-tabs button").forEach(b=>{b.classList.toggle("on",b===btn);b.setAttribute("aria-selected",b===btn)});
-    ["auction","shield","otc","treasury","credit","governor"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
+    ["auction","shield","otc","treasury","credit","governor","limit","yield","invoice"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
   };
 });
 document.querySelector(".order-tabs").addEventListener("keydown",e=>{
@@ -366,7 +366,7 @@ document.querySelector(".order-tabs").addEventListener("keydown",e=>{
    (the pane may have been hidden when the browser resolved the anchor) */
 function openTabFromHash(){
   const h=location.hash.slice(1);
-  const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury",credit:"credit",governor:"governor"};
+  const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury",credit:"credit",governor:"governor",limit:"limit",yield:"yield",invoice:"invoice"};
   if(!map[h])return;
   document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
   const panel=document.querySelector(".order-panel");
@@ -441,6 +441,32 @@ $("tallyVotes").onclick=()=>{
   if(e.key==="Enter"){e.preventDefault();$(button).click()}
 }));
 
+
+/* new ecosystem desks on home: limit, yield, invoice (browser demo, contract next) */
+$("limitCheck").onclick=()=>{
+  const lim=positive("limitPrice",0,1e7),sz=positive("limitSize",0,1e9),m=positive("marketPrice",0,1e7);
+  if(lim===null||sz===null||m===null){$("limitOut").textContent="Enter limit, size and market price above zero.";return false}
+  $("limitOut").textContent=m<=lim?`Filled: market crossed your hidden limit. Size ${fmt(sz)} BNB opens for execution; your limit never does.`:"Resting. The book shows nothing — no footprint to front-run.";
+  return true;
+};
+$("yieldCheck").onclick=()=>{
+  const cap=positive("yieldCapital",0,1e12),w=positive("yieldWeight",0,100),c=positive("yieldCap",0,100);
+  if(cap===null||w===null||c===null){$("yieldOut").textContent="Enter capital above zero and weight/cap above 0, at most 100%.";return false}
+  $("yieldOut").textContent=w<=c?"Within risk cap. One bit opened; capital and weights stayed sealed.":"Above risk cap. One bit opened; your book stayed sealed.";
+  return true;
+};
+$("invCheck").onclick=()=>{
+  const a=positive("invAmount",0,1e12),adv=positive("invAdvance",0,1e12),d=positive("invDays",0,3650);
+  if(a===null||adv===null||d===null){$("invOut").textContent="Enter invoice, advance and maturity above zero.";return false}
+  $("invOut").textContent=adv<=a*0.85?`Eligible: advance ${fmt(adv)} cUSDT within 85% of the sealed invoice. Customer and book stayed sealed.`:"Not eligible above 85% advance rate. Only the decision opened.";
+  return true;
+};
+[["limitPrice","limitCheck"],["limitSize","limitCheck"],["marketPrice","limitCheck"],
+ ["yieldCapital","yieldCheck"],["yieldWeight","yieldCheck"],["yieldCap","yieldCheck"],
+ ["invAmount","invCheck"],["invAdvance","invCheck"],["invDays","invCheck"]].forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();$(button).click()}
+}));
+
 /* unified vault activity: local receipts from every desk */
 const receiptSeen=new Set();
 function receipt(desk,text){
@@ -463,3 +489,6 @@ wrapReceipt("capCheck","Treasury","capOut");
 wrapReceipt("otcCheck","OTC","otcOut");
 wrapReceipt("checkStop","WickShield","stopOut");
 wrapReceipt("tallyVotes","Governor","voteOut");
+wrapReceipt("limitCheck","Limit","limitOut");
+wrapReceipt("yieldCheck","Yield","yieldOut");
+wrapReceipt("invCheck","Invoice","invOut");

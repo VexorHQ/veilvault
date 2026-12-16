@@ -189,7 +189,7 @@ on("limitCheck",()=>{
 enter("limitPrice","limitCheck");enter("limitSize","limitCheck");enter("marketPrice","limitCheck");
 on("yieldCheck",()=>{
   const cap=positive("yieldCapital",0,1e12),w=positive("yieldWeight",0,100),c=positive("yieldCap",0,100);
-  if(cap===null||w===null||c===null){$("yieldOut").textContent="Enter capital above zero and weight/cap between 0 and 100%.";return}
+  if(cap===null||w===null||c===null){$("yieldOut").textContent="Enter capital above zero and weight/cap above 0, at most 100%.";return}
   receipt("Yield",w<=c?"Allocation within risk cap — one bit":"Allocation above risk cap — one bit");
   $("yieldOut").textContent=w<=c?"Within risk cap. One bit opened; capital and weights stayed sealed.":"Above risk cap. One bit opened; your book stayed sealed.";
 });

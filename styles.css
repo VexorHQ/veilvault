@@ -326,3 +326,14 @@ th,td{padding:14px 16px}
  .bottom a{font-size:12px;line-height:16px;min-height:56px}
  th,td{padding:12px 10px}
 }
+
+/* v26 bug audit: 16 top-nav links overflowed desktop (Connect wallet off-screen
+   at 1440px on all pages). Nav scrolls horizontally; brand/netpill/connect fixed. */
+.topbar{gap:18px}
+.topbar .brand{flex:none}
+.topbar nav{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{flex:none;white-space:nowrap}
+.netpill{flex:none;margin-left:0;white-space:nowrap}
+@media(max-width:1560px){.topbar nav{gap:2px}.topbar nav a{padding:9px 7px;font-size:13px}}
+@media(max-width:1280px){.netpill{display:none}}

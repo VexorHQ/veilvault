@@ -8,7 +8,7 @@ $("padBtn").onclick=()=>{const v=Number($("padAmt").value);
  const b=BUCKETS.find(x=>v<=x);
  if(!b){$("padOut").textContent="Above the largest standard bucket (100,000). Split it, or it stands out.";return}
  const lo=BUCKETS[BUCKETS.indexOf(b)-1]||0;
- $("padOut").textContent=`Sealed in the ${b.toLocaleString()} cUSDT bucket. An observer learns only: more than ${lo.toLocaleString()}, at most ${b.toLocaleString()}. The exact ${v.toLocaleString()} stays ciphertext.`;};
+ $("padOut").textContent=`Sealed in the ${b.toLocaleString()} cUSDT bucket. An observer learns only: more than ${lo.toLocaleString()}, at most ${b.toLocaleString()}. The exact amount stays ciphertext.`;};
 $("padAmt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("padBtn").click()}});
 /* batch timing: fixed 60s windows aligned to the clock */
 const queue=[];
