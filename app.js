@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const bids=[{who:"Bidder A",amt:3900,w:104},{who:"Bidder B",amt:4650,w:76},{who:"Bidder C",amt:4100,w:128}];
-let sealed=false,closed=false;
+let sealed=false,closed=false,chartSymbol="BNBUSDT";
 function positive(id,min=0,max=Infinity){
   const el=$(id),v=Number(el.value);
   const ok=el.value.trim()!==""&&Number.isFinite(v)&&v>min&&v<=max;
@@ -8,6 +8,10 @@ function positive(id,min=0,max=Infinity){
   return ok?v:null;
 }
 const fmt=v=>v.toLocaleString("en-US",{maximumFractionDigits:6});
+const pxDec=v=>Math.abs(v)>=10?2:Math.abs(v)>=1?4:6;
+const fmtPx=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:pxDec(v)});
+const fmtAxis=v=>Math.abs(v)>=10000?(v/1000).toFixed(2)+"k":fmtPx(v);
+const fmtQty=v=>v.toLocaleString("en-US",{maximumFractionDigits:Math.abs(v)>=1?3:6});
 const RESERVE=3500; /* hidden in the demo, checked on ciphertext in production */
 function renderBids(){
   const row=(b,tag)=>closed&&b.winner
@@ -18,7 +22,7 @@ function renderBids(){
     ?`<tr><td>Sealed auction</td><td>${b.who}</td><td class="win">${fmt(b.amt)} cUSDT</td><td>Winning price</td><td class="win">Settled · opened</td></tr>`
     :`<tr><td>Sealed auction</td><td>${b.who}</td><td><span class="redact"></span></td><td>Wallet · timing</td><td class="sealed-tag">${closed?"Sealed forever":"Sealed"}</td></tr>`).join("")
     +`<tr><td>Sealed auction</td><td>Reserve</td><td><span class="redact"></span></td><td>—</td><td>Hidden</td></tr>`
-    +`<tr><td>WickShield</td><td>BNB/USDT stop</td><td><span class="redact"></span></td><td>TWAP</td><td class="sealed-tag">Armed</td></tr>`
+    +`<tr><td>WickShield</td><td>${chartSymbol.replace("USDT","/USDT")} stop</td><td><span class="redact"></span></td><td>TWAP</td><td class="sealed-tag">Armed</td></tr>`
     +`<tr><td>OTC desk</td><td>Block RFQ</td><td><span class="redact"></span></td><td>Escrow</td><td>Awaiting match</td></tr>`;
   $("bidderCount").textContent=closed?bids.length+" bidders":bids.length+" sealed";
 }
@@ -142,7 +146,7 @@ if(window.ethereum&&window.ethereum.on){
   });
 }
 /* Live BNB terminal: real Binance OHLC klines + order-book depth */
-let liveTwap=null,chartSymbol="BNBUSDT",chartTf="1h",chartSeq=0;
+let liveTwap=null,chartTf="1h",chartSeq=0,loadedSymbol=null;
 const NS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
 function renderCandles(candles){
@@ -155,7 +159,7 @@ function renderCandles(candles){
   [hi,(hi+lo)/2,lo].forEach(v=>{
     grid.append(svgEl("line",{x1:0,x2:W,y1:y(v),y2:y(v),class:"grid"}));
     if(Math.abs(y(v)-y(lastC))<14)return;
-    const t=svgEl("text",{x:W+10,y:y(v)+4});t.textContent=v.toFixed(1);labels.append(t);
+    const t=svgEl("text",{x:W+10,y:y(v)+4});t.textContent=fmtAxis(v);labels.append(t);
   });
   const step=W/candles.length,bw=Math.max(3,step*0.62);
   candles.forEach((c,i)=>{
@@ -166,27 +170,25 @@ function renderCandles(candles){
   });
   const last=candles[candles.length-1].c,ll=$("lastPriceLine");ll.hidden=false;
   ll.setAttribute("y1",y(last));ll.setAttribute("y2",y(last));
-  const lt=svgEl("text",{x:W+10,y:y(last)+4});lt.textContent=last.toFixed(1);labels.append(lt);
+  const lt=svgEl("text",{x:W+10,y:y(last)+4});lt.textContent=fmtAxis(last);labels.append(lt);
 }
 function renderBook(bids,asks){
   if(!bids.length||!asks.length){$("obAsks").innerHTML='<p class="ob-empty">Order book unavailable right now.</p>';$("obBids").innerHTML="";$("obMid").textContent="—";$("obSpread").textContent="spread —";return}
   const rows=(list,cls)=>list.slice(0,8).map(([p,q])=>{
     const max=Math.max(...list.slice(0,8).map(r=>Number(r[1])));
-    return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${Number(p).toFixed(2)}</span><span>${Number(q).toFixed(3)}</span></div>`;
+    return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${fmtPx(Number(p))}</span><span>${fmtQty(Number(q))}</span></div>`;
   }).join("");
   $("obAsks").innerHTML=rows([...asks].reverse(),"ob-ask");
   $("obBids").innerHTML=rows(bids,"ob-bid");
   const bid=Number(bids[0][0]),ask=Number(asks[0][0]);
-  $("obMid").textContent=((bid+ask)/2).toFixed(2);
-  $("obSpread").textContent=`spread ${(ask-bid).toFixed(2)}`;
+  $("obMid").textContent=fmtPx((bid+ask)/2);
+  $("obSpread").textContent=`spread ${fmtPx(ask-bid)}`;
 }
 async function loadChart(){
   const seq=++chartSeq,sym=chartSymbol,tf=chartTf;
   try{
-    const [kr,dr]=await Promise.all([
-      fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${tf}&limit=48`),
-      fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${sym}&limit=10`)
-    ]);
+    const kr=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${tf}&limit=48`);
+    const dr=await fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${sym}&limit=10`).catch(()=>null);
     if(seq!==chartSeq)return;
     if(!kr.ok)throw new Error(kr.status);
     const raw=await kr.json();
@@ -195,30 +197,40 @@ async function loadChart(){
     const closes=candles.map(c=>c.c),last=closes[closes.length-1],c0=candles[candles.length-1];
     liveTwap=closes.reduce((a,b)=>a+b,0)/closes.length;
     renderCandles(candles);
-    if(dr.ok){const d=await dr.json();renderBook(d.bids||[],d.asks||[])}else renderBook([],[]);
+    if(dr&&dr.ok){const d=await dr.json();renderBook(d.bids||[],d.asks||[])}else renderBook([],[]);
     const chg=(last/candles[0].o-1)*100;
-    $("twapDisplay").textContent=last.toFixed(2);
+    $("twapDisplay").textContent=fmtPx(last);
     $("twapDisplay").style.color=chg>=0?"#0ecb81":"#f6465d";
     const period=`48 × ${tf}`;
     $("termChange").textContent=`${period} ${chg>=0?"+":""}${chg.toFixed(2)}%`;
     $("statHighLabel").textContent=`High · ${period}`;$("statLowLabel").textContent=`Low · ${period}`;
     $("termChange").style.color=chg>=0?"#0ecb81":"#f6465d";
-    $("statHigh").textContent=Math.max(...candles.map(c=>c.h)).toFixed(2);
-    $("statLow").textContent=Math.min(...candles.map(c=>c.l)).toFixed(2);
-    $("statTwap").textContent=liveTwap.toFixed(2);
+    $("statHigh").textContent=fmtPx(Math.max(...candles.map(c=>c.h)));
+    $("statLow").textContent=fmtPx(Math.min(...candles.map(c=>c.l)));
+    $("statTwap").textContent=fmtPx(liveTwap);
     $("statVol").textContent=Math.round(candles.reduce((a,c)=>a+c.v,0)).toLocaleString()+" "+sym.replace("USDT","");
-    $("ohlcLine").innerHTML=`${tf}&nbsp; O <b>${c0.o.toFixed(2)}</b>&nbsp; H <b>${c0.h.toFixed(2)}</b>&nbsp; L <b>${c0.l.toFixed(2)}</b>&nbsp; C <b>${c0.c.toFixed(2)}</b>`;
+    $("ohlcLine").innerHTML=`${tf}&nbsp; O <b>${fmtPx(c0.o)}</b>&nbsp; H <b>${fmtPx(c0.h)}</b>&nbsp; L <b>${fmtPx(c0.l)}</b>&nbsp; C <b>${fmtPx(c0.c)}</b>`;
     $("chartSrc").textContent="live · Binance";
     $("chartLive").classList.remove("off");$("chartLive").innerHTML="<i></i>Live · Binance";
     $("chartMeta").textContent=`48 ${tf} candles · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
-    if(!$("twap").dataset.touched)$("twap").value=liveTwap.toFixed(2);
-    if(!$("stop").dataset.touched)$("stop").value=(last*0.95).toFixed(2);
+    loadedSymbol=sym;
+    $("obAmountHead").textContent="Amount ("+sym.replace("USDT","")+")";
+    $("stopUnit").textContent="encrypted · "+sym.replace("USDT","");
+    $("priceChart").setAttribute("aria-label",`Live ${sym.replace("USDT","/USDT")} candlestick chart, 48 ${tf} candles from Binance`);
+    renderBids();
+    if(!$("twap").dataset.touched)$("twap").value=liveTwap.toFixed(pxDec(liveTwap));
+    if(!$("stop").dataset.touched)$("stop").value=(last*0.95).toFixed(pxDec(last));
   }catch(e){
     if(seq!==chartSeq)return;
     $("chartSrc").textContent="live feed unavailable";
     $("chartLive").classList.add("off");$("chartLive").innerHTML="<i></i>Feed unavailable";
     $("lastPriceLine").hidden=true;renderBook([],[]);
     $("chartMeta").textContent="Could not reach Binance public API — enter TWAP manually.";
+    if(loadedSymbol!==sym){ /* never show the previous pair under a new label */
+      $("candles").replaceChildren();$("chartGrid").replaceChildren();$("chartLabels").replaceChildren();
+      ["twapDisplay","statHigh","statLow","statTwap","statVol"].forEach(id=>$(id).textContent="—");
+      $("termChange").textContent="—";$("ohlcLine").textContent="O —  H —  L —  C —";
+    }
   }
 }
 loadChart();setInterval(loadChart,60000);
@@ -246,7 +258,7 @@ const timer=setInterval(()=>{
     const pill=$("livePill");if(pill)pill.innerHTML="<i></i>Closed";
     if(!closed){$("sealBid").disabled=true;$("bid").disabled=true;
       document.querySelectorAll(".pct-row button").forEach(b=>b.disabled=true);
-      $("bidOut").textContent="Bidding has closed. Settle the auction to open the winning result."}}
+      if(!sealed)$("bidOut").textContent="Bidding has closed. Settle the auction to open the winning result."}}
 },1000);
 
 /* exchange tabs */
@@ -270,9 +282,16 @@ function openTabFromHash(){
   const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury",credit:"credit",governor:"governor"};
   if(!map[h])return;
   document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
-  const pane=$("pane-"+map[h]);pane.scrollIntoView({block:"start",behavior:"instant"});setTimeout(()=>pane.scrollIntoView({block:"start",behavior:"instant"}),60);
+  const panel=document.querySelector(".order-panel");
+  const go=()=>panel.scrollIntoView({block:"start",behavior:"instant"});
+  go();setTimeout(go,60);
 }
-addEventListener("hashchange",openTabFromHash);openTabFromHash();
+function syncNav(){
+  const h=location.hash||"#trade";
+  document.querySelectorAll(".bottom a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+  document.querySelectorAll(".topbar nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+}
+addEventListener("hashchange",()=>{openTabFromHash();syncNav()});openTabFromHash();syncNav();
 /* live markets sidebar */
 async function loadMarkets(){
   const syms=["BNBUSDT","BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","ADAUSDT","LINKUSDT"];
@@ -294,7 +313,7 @@ async function loadMarkets(){
       li.onclick=pick;
       li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
     });
-  }catch(e){$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
+  }catch(e){if(!document.querySelector("#mktList li[data-sym]"))$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
 }
 loadMarkets();setInterval(loadMarkets,60000);
 
@@ -315,6 +334,7 @@ function castVote(support){
   const w=positive("voteWeight",0,1e9);
   if(w===null){$("voteOut").textContent="Enter a vote weight above zero.";return}
   voted=true;votes[support?"for":"against"]+=w;
+  receipt("Governor","Sealed vote cast under vault identity");
   $("voteWeight").disabled=true;$("voteFor").disabled=true;$("voteAgainst").disabled=true;
   $("voteOut").textContent="Vote sealed — weight encrypted, tally accumulates on ciphertext. Nobody can read your weight.";
 }

@@ -2,7 +2,7 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=11">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
@@ -60,10 +60,10 @@
    </div>
    <div class="ohlc-line" id="ohlcLine">O —&nbsp; H —&nbsp; L —&nbsp; C —</div>
    <div class="chart-wrap">
-    <svg class="chart" viewBox="0 0 560 380" role="img" aria-label="Live BNB USDT candlestick chart, 48 hourly candles from Binance">
+    <svg class="chart" id="priceChart" viewBox="0 0 560 380" role="img" aria-label="Live BNB USDT candlestick chart, 48 hourly candles from Binance">
      <g id="chartGrid"></g>
-     <rect x="0" y="342" width="492" height="38" class="sealed-band"/>
-     <line x1="0" y1="342" x2="492" y2="342" class="sealed-edge"/>
+     <rect x="0" y="342" width="560" height="38" class="sealed-band"/>
+     <line x1="0" y1="342" x2="560" y2="342" class="sealed-edge"/>
      <text x="10" y="366" class="sealed-text">SEALED ZONE · TRIGGER UNREADABLE</text>
      <g id="candles"></g>
      <line id="lastPriceLine" x1="0" x2="492" y1="-10" y2="-10" class="last-line" hidden/>
@@ -75,7 +75,7 @@
 
   <div class="panel book-panel">
    <div class="panel-head"><span>Order book</span><span class="tag">Public</span></div>
-   <div class="ob-cols"><span>Price (USDT)</span><span>Amount (BNB)</span></div>
+   <div class="ob-cols"><span>Price (USDT)</span><span id="obAmountHead">Amount (BNB)</span></div>
    <div id="obAsks" class="ob-rows"><p class="ob-empty">Loading order book…</p></div>
    <div class="ob-mid"><strong id="obMid">—</strong><span id="obSpread">spread —</span></div>
    <div id="obBids" class="ob-rows"></div>
@@ -124,7 +124,7 @@
    <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="5% below live" autocomplete="off"></label>
    <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="live" autocomplete="off"></label>
-   <label>Sell amount <span class="unit">encrypted · BNB</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label>
+   <label>Sell amount <span class="unit" id="stopUnit">encrypted · BNB</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label>
    <button type="button" class="btn btn-red wide" id="checkStop">Check trigger</button>
    <p id="stopOut" class="out" role="status"></p>
    <p class="small">Honest limit: FHE protects the condition, it does not guarantee timely execution.</p>
@@ -237,7 +237,6 @@
 
  <div class="panel leak-panel" id="leakage">
   <div class="panel-head"><span>Leakage, stated plainly</span><span class="tag">Threat model</span></div>
-  <p class="table-hint">Scroll the table sideways on small screens.</p>
   <div class="table-wrap" tabindex="0" aria-label="Leakage table, scrollable"><table>
    <thead><tr><th>Module</th><th>Encrypted</th><th>Public</th><th>Who can decrypt</th></tr></thead>
    <tbody>
@@ -257,4 +256,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="#trade">Trade</a><a href="#auction">Auction</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=11"></script></body></html>
+<script src="app.js?v=12"></script></body></html>
