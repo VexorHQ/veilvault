@@ -10,7 +10,7 @@ function positive(id,min=0,max=Infinity){
 }
 function on(id,fn){const e=$(id);if(e)e.onclick=fn}
 function receipt(desk,text){try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");
- const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Date.now()});
+ const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Math.floor(Date.now()/3600000)*3600000});
  localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}}
 function enter(input,button){const e=$(input);if(e)e.addEventListener("keydown",ev=>{
   if(ev.key==="Enter"){ev.preventDefault();const b=$(button);if(b)b.click()}})}

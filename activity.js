@@ -10,7 +10,7 @@ let px=null;
 const save=()=>{try{localStorage.setItem("vv-alerts",JSON.stringify(alerts));localStorage.setItem("vv-activity",JSON.stringify(items))}catch(e){}};
 function render(){const q=($("q").value||"").toLowerCase();
  const f=items.filter(x=>(x.desk+" "+x.text).toLowerCase().includes(q));
- $("list").innerHTML=f.map(x=>`<li><b>${esc(x.desk)}</b> <span>${esc(x.text)}</span> <em>${esc(new Date(x.at).toLocaleString())}</em></li>`).join("");
+ $("list").innerHTML=f.map(x=>`<li><b>${esc(x.desk)}</b> <span>${esc(x.text)}</span> <em>${esc(new Date(x.at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))}</em></li>`).join("");
  $("empty").style.display=f.length?"none":"";
  $("empty").textContent=items.length?"No receipts match that search.":"No receipts yet. Seal a bid or run a desk on the Trade page, then come back.";}
 function renderAlerts(){$("alerts").innerHTML=alerts.map((a,i)=>`<li><b>BNB ${esc(a.dir)} ${esc(a.px)}</b> <span>${a.hit?"Triggered":"Armed"}</span> <button type="button" class="btn btn-ghost" data-i="${i}">Delete</button></li>`).join("");

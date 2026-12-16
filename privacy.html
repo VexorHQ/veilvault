@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy — VeilVault Exchange</title><meta name="theme-color" content="#0b0e11">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=23"><link rel="stylesheet" href="pages.css?v=23">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript></head>
+<body><a class="skip" href="#main">Skip to privacy tools</a>
+<header class="topbar"><a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
+<nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="assets.html">Assets</a><a href="activity.html">Activity</a><a href="privacy.html" class="on" aria-current="page">Privacy</a></nav>
+<span class="netpill"><i></i>BSC testnet</span><button type="button" class="btn btn-yellow" id="connect">Connect wallet</button></header>
+<div class="tickerbar"><div class="tick-pair"><strong>Privacy</strong><small>less leakage: amounts · timing · metadata</small></div>
+<div class="tick-last"><strong class="yellow">FHE</strong><small>inputs sealed, results opened</small></div></div>
+<p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
+<main class="assets-page" id="main">
+<section class="panel"><h1>Confidentiality inspector</h1><p>Encryption hides the number. Leakage is everything around it: deposit size, exact timing, receipt metadata. These tools shrink all three — and say honestly what still shows.</p>
+<ul class="proof-list">
+<li><b>Amounts</b><span> uniform deposit + padded buckets, observer sees the bucket, not the bid</span></li>
+<li><b>Timing</b><span> actions released in fixed batches, not the second you clicked</span></li>
+<li><b>Metadata</b><span> receipts carry no amounts, timestamps coarsened to the hour, export scrubbed to the day</span></li>
+<li><b>Still public</b><span> wallet address, that a transaction happened, opened results, settlement</span></li>
+</ul></section>
+<section class="panel"><h2>Amount padding</h2><p>Seal into a standard bucket. Everyone in the same bucket looks identical from outside; the exact amount stays ciphertext.</p>
+<div class="alert-form"><label>Your amount (cUSDT) <input id="padAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 4200"></label>
+<button class="btn btn-yellow" id="padBtn" type="button">Pad amount</button></div>
+<p id="padOut" role="status" aria-live="polite"></p></section>
+<section class="panel"><h2>Batch timing</h2><p>Queue a sealed action; it releases with the next fixed batch window instead of instantly, so click-time cannot be matched to chain-time. Demo queue runs in this browser; on-chain batching is the production path.</p>
+<div class="alert-form"><label>Action <select id="batchDesk"><option>Sealed bid</option><option>Confidential stop</option><option>OTC quote</option><option>Treasury proposal</option><option>Sealed vote</option></select></label>
+<button class="btn btn-yellow" id="queueBtn" type="button">Queue for next batch</button></div>
+<p>Next batch in <b id="batchCount">—</b></p>
+<ul id="batchList" class="receipt-list"></ul>
+<p id="batchOut" role="status" aria-live="polite"></p></section>
+<section class="panel"><h2>Metadata scrubber</h2><p>Export your local receipts with timestamps coarsened to the day and any amount-like numbers removed. Safe to share for support or judging.</p>
+<button class="btn btn-yellow" id="scrubBtn" type="button">Export scrubbed receipts</button>
+<p id="scrubOut" role="status" aria-live="polite"></p></section>
+<section class="panel"><h2>Transaction preflight</h2><p>Before you sign anywhere, check what the chain will show.</p>
+<ul class="proof-list">
+<li><b>Network</b><span> BNB Smart Chain testnet, chain 97 — never mainnet funds in this demo</span></li>
+<li><b>Deposit</b><span> uniform for every bidder, reveals nothing about the bid</span></li>
+<li><b>Approval</b><span> no unlimited approvals; demo panels send no transaction from this page</span></li>
+<li><b>Opened</b><span> only the result each desk promises: winner, triggered bit, match, one bit, limit, totals</span></li>
+</ul></section>
+<section class="panel"><h2 class="privacy-boundary">Privacy boundary</h2><p><b>Encrypted:</b> bids, triggers, limits, caps, collateral, vote weights. <b>Reduced:</b> amount buckets, batch timing, coarsened receipt metadata. <b>Public:</b> wallet address, transaction existence, opened results, settlement. FHE cannot hide that you transacted — anyone claiming otherwise is selling something.</p></section>
+</main>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="privacy.html" class="on" aria-current="page">Privacy</a><a href="wallet.html">Wallet</a></nav>
+<script src="privacy.js?v=23"></script></body></html>

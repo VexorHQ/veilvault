@@ -19,6 +19,8 @@ targeting. Confidentiality is the product, not a feature.
   PrivateGovernor, plus VeilVaultCore registry/audit log. Addresses and tx links: README.md.
 - Leakage table and per-desk privacy boundary on every page: what is encrypted,
   what stays public, who can decrypt.
+- Privacy page: amount padding buckets, batch timing queue, metadata scrubber,
+  preflight — leakage around the ciphertext reduced, remainder stated honestly.
 
 ## Video outline (3 minutes, TTS narration allowed)
 0:00 Problem: on-chain finance publishes your hand.
