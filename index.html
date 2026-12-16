@@ -2,7 +2,7 @@
 <title>VeilVault Exchange — confidential trading on BNB Chain</title>
 <meta name="description" content="Sealed-bid auctions, a stop-loss nobody can hunt, private OTC, treasury caps, private credit and sealed governance — computed on ciphertext with Zama FHE on BNB Smart Chain testnet.">
 <meta name="theme-color" content="#0b0e11"><meta property="og:title" content="VeilVault Exchange — confidential trading on BNB Chain"><meta property="og:description" content="Trade on-chain without showing your hand. Zama FHE on BSC testnet."><meta property="og:type" content="website"><meta property="og:image" content="https://vexorhq.github.io/veilvault/screenshot-desktop.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=10">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=11">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body>
@@ -14,11 +14,11 @@
 </header>
 
 <div class="tickerbar" aria-label="Market ticker">
- <div class="tick-pair"><strong>BNB/USDT</strong><small id="chartSrc">loading live…</small></div>
- <div class="tick-last"><strong id="twapDisplay">—</strong><small id="termChange">48h —</small></div>
+ <div class="tick-pair"><strong id="tickPair">BNB/USDT</strong><small id="chartSrc">loading live…</small></div>
+ <div class="tick-last"><strong id="twapDisplay">—</strong><small id="termChange">—</small></div>
  <dl class="tick-stats">
-  <div><dt>48h High</dt><dd id="statHigh">—</dd></div>
-  <div><dt>48h Low</dt><dd id="statLow">—</dd></div>
+  <div><dt id="statHighLabel">High</dt><dd id="statHigh">—</dd></div>
+  <div><dt id="statLowLabel">Low</dt><dd id="statLow">—</dd></div>
   <div><dt>TWAP</dt><dd id="statTwap">—</dd></div>
   <div><dt>Volume</dt><dd id="statVol">—</dd></div>
   <div class="tick-hide"><dt>Encryption</dt><dd class="yellow">Zama FHE · euint64</dd></div>
@@ -52,11 +52,11 @@
 
  <!-- CENTER: chart + book + tables -->
  <section class="center">
-  <div class="panel chart-panel" id="shield">
+  <div class="panel chart-panel" id="chart">
    <div class="chart-tools">
-    <span class="tool">Time</span><span>15m</span><span class="on">1h</span><span>4h</span><span>1D</span>
-    <span class="tool-sep"></span><span class="on">Candles</span><span>Depth</span>
-    <span class="chart-live"><i></i>Live · Binance</span>
+    <span class="tool">Time</span><button type="button" class="tf" data-tf="15m">15m</button><button type="button" class="tf on" data-tf="1h">1h</button><button type="button" class="tf" data-tf="4h">4h</button><button type="button" class="tf" data-tf="1d">1D</button>
+    <span class="tool-sep"></span><span class="on">Candles</span>
+    <span class="chart-live" id="chartLive"><i></i>Live · Binance</span>
    </div>
    <div class="ohlc-line" id="ohlcLine">O —&nbsp; H —&nbsp; L —&nbsp; C —</div>
    <div class="chart-wrap">
@@ -66,7 +66,7 @@
      <line x1="0" y1="342" x2="492" y2="342" class="sealed-edge"/>
      <text x="10" y="366" class="sealed-text">SEALED ZONE · TRIGGER UNREADABLE</text>
      <g id="candles"></g>
-     <line id="lastPriceLine" x1="0" x2="492" y1="0" y2="0" class="last-line"/>
+     <line id="lastPriceLine" x1="0" x2="492" y1="-10" y2="-10" class="last-line" hidden/>
      <g id="chartLabels"></g>
     </svg>
    </div>
@@ -76,14 +76,14 @@
   <div class="panel book-panel">
    <div class="panel-head"><span>Order book</span><span class="tag">Public</span></div>
    <div class="ob-cols"><span>Price (USDT)</span><span>Amount (BNB)</span></div>
-   <div id="obAsks" class="ob-rows"></div>
+   <div id="obAsks" class="ob-rows"><p class="ob-empty">Loading order book…</p></div>
    <div class="ob-mid"><strong id="obMid">—</strong><span id="obSpread">spread —</span></div>
    <div id="obBids" class="ob-rows"></div>
    <p class="ob-note">Public book. Sealed orders are not displayed here — that is the product.</p>
   </div>
 
   <div class="panel orders-panel">
-   <div class="panel-head tabs-head"><span class="on">Open sealed orders</span><span>Judge demo</span><span>Leakage</span></div>
+   <div class="panel-head tabs-head"><span class="on">Open sealed orders</span><a href="#demo">Judge demo</a><a href="#leakage">Leakage</a></div>
    <div class="table-wrap"><table class="orders">
     <thead><tr><th>Desk</th><th>Pair / scope</th><th>Hidden</th><th>Public</th><th>Status</th></tr></thead>
     <tbody id="heroRows"></tbody>
@@ -95,21 +95,21 @@
  <!-- RIGHT: order panel -->
  <aside class="panel order-panel" aria-label="Order panel">
   <div class="order-tabs" role="tablist" aria-label="Desks">
-   <button type="button" role="tab" aria-selected="true" data-tab="auction" class="on">Auction</button>
-   <button type="button" role="tab" aria-selected="false" data-tab="shield">Shield</button>
-   <button type="button" role="tab" aria-selected="false" data-tab="otc">OTC</button>
-   <button type="button" role="tab" aria-selected="false" data-tab="treasury">Treasury</button>
-   <button type="button" role="tab" aria-selected="false" data-tab="credit">Credit</button>
-   <button type="button" role="tab" aria-selected="false" data-tab="governor">Governor</button>
+   <button type="button" role="tab" aria-selected="true" data-tab="auction" aria-controls="pane-auction" class="on">Auction</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="shield" aria-controls="pane-shield">Shield</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="otc" aria-controls="pane-otc">OTC</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="treasury" aria-controls="pane-treasury">Treasury</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="credit" aria-controls="pane-credit">Credit</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="governor" aria-controls="pane-governor">Governor</button>
   </div>
 
-  <section class="order-pane" id="pane-auction">
+  <section class="order-pane" id="pane-auction" role="tabpanel">
    <div id="auction" class="anchor"></div>
    <h1>Sealed-bid auction</h1>
-   <p class="pane-sub">Bid encrypted. Uniform deposit reveals nothing. Winner computed on ciphertext. <span class="tag">Simulation</span></p>
+   <p class="pane-sub">Bid encrypted. Uniform deposit reveals nothing. Winner computed on ciphertext. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Your bid <span class="unit">cUSDT</span><input id="bid" type="number" inputmode="decimal" min="1" max="5000" step="any" value="4200" autocomplete="off"></label>
-   <div class="pct-row" aria-hidden="true"><span>25%</span><span>50%</span><span>75%</span><span>Max</span></div>
-   <label>Uniform deposit cap <span class="unit">same for everyone</span><input value="5,000 cUSDT" readonly aria-label="Uniform deposit cap, 5,000 cUSDT, same for everyone"></label>
+   <div class="pct-row" role="group" aria-label="Bid as share of cap"><button type="button" data-pct="25">25%</button><button type="button" data-pct="50">50%</button><button type="button" data-pct="75">75%</button><button type="button" data-pct="100">Max</button></div>
+   <label>Uniform deposit cap <span class="unit">same for everyone</span><input value="5,000 cUSDT" readonly tabindex="-1" aria-label="Uniform deposit cap, 5,000 cUSDT, same for everyone"></label>
    <button type="button" class="btn btn-green wide" id="sealBid">Seal bid</button>
    <p id="bidOut" class="out" role="status"></p>
    <div class="panel-head sub"><span>Live bids</span><span class="tag">amounts hidden</span></div>
@@ -118,9 +118,10 @@
    <p id="auctionOut" class="out" role="status"></p>
   </section>
 
-  <section class="order-pane" id="pane-shield" hidden>
+  <section class="order-pane" id="pane-shield" role="tabpanel" hidden>
+   <div id="shield" class="anchor"></div>
    <h2>WickShield stop-loss</h2>
-   <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">FHE contract live</span></p>
+   <p class="pane-sub">A public stop is an invitation to hunt it. Trigger + size encrypted. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Trigger price <span class="unit">encrypted</span><input id="stop" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="5% below live" autocomplete="off"></label>
    <label>Current TWAP <span class="unit">public</span><input id="twap" type="number" inputmode="decimal" min="0.01" step="0.01" value="" placeholder="live" autocomplete="off"></label>
    <label>Sell amount <span class="unit">encrypted · BNB</span><input id="stopSize" type="number" inputmode="decimal" min="0.0001" step="any" value="2.5" autocomplete="off"></label>
@@ -129,10 +130,10 @@
    <p class="small">Honest limit: FHE protects the condition, it does not guarantee timely execution.</p>
   </section>
 
-  <section class="order-pane" id="pane-otc" hidden>
+  <section class="order-pane" id="pane-otc" role="tabpanel" hidden>
    <div id="otc" class="anchor"></div>
    <h2>Private OTC block</h2>
-   <p class="pane-sub">Size + limit encrypted. Match checked without showing the market. <span class="tag">FHE contract live</span></p>
+   <p class="pane-sub">Size + limit encrypted. Match checked without showing the market. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Your size <span class="unit">encrypted</span><input id="otcSize" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
    <label>Counterparty size <span class="unit">encrypted</span><input id="otcQuote" type="number" inputmode="decimal" min="1" step="any" value="250000" autocomplete="off"></label>
    <label>Your limit price <span class="unit">encrypted, max you pay</span><input id="otcLimit" type="number" inputmode="decimal" min="0.01" step="any" value="650" autocomplete="off"></label>
@@ -141,30 +142,30 @@
    <p id="otcOut" class="out" role="status"></p>
   </section>
 
-  <section class="order-pane" id="pane-treasury" hidden>
+  <section class="order-pane" id="pane-treasury" role="tabpanel" hidden>
    <div id="treasury" class="anchor"></div>
    <h2>Treasury spend cap</h2>
-   <p class="pane-sub">Budget + amount encrypted. Answer is one bit. <span class="tag">FHE contract live</span></p>
+   <p class="pane-sub">Budget + amount encrypted. Answer is one bit. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Proposal amount <span class="unit">encrypted</span><input id="prop" type="number" inputmode="decimal" min="1" step="any" value="18000" autocomplete="off"></label>
    <div class="cap-vis" aria-hidden="true"><span class="cap-fill"></span><span class="cap-label">Cap and amount hidden — no proportion shown</span></div>
    <button type="button" class="btn btn-yellow wide" id="capCheck">Check cap</button>
    <p id="capOut" class="out" role="status"></p>
   </section>
 
-  <section class="order-pane" id="pane-credit" hidden>
+  <section class="order-pane" id="pane-credit" role="tabpanel" hidden>
    <div id="credit" class="anchor"></div>
    <h2>Private credit vault</h2>
-   <p class="pane-sub">Collateral + debt sealed. Health checked on ciphertext at 70% LTV; only eligible + limit open. <span class="tag">FHE contract live</span></p>
+   <p class="pane-sub">Collateral + debt sealed. Health checked on ciphertext at 70% LTV; only eligible + limit open. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Collateral <span class="unit">encrypted · cUSDT</span><input id="collateral" type="number" inputmode="decimal" min="1" step="any" value="10000" autocomplete="off"></label>
    <label>Debt requested <span class="unit">encrypted · cUSDT</span><input id="debt" type="number" inputmode="decimal" min="1" step="any" value="5000" autocomplete="off"></label>
    <button type="button" class="btn btn-green wide" id="creditCheck">Check eligibility</button>
    <p id="creditOut" class="out" role="status"></p>
   </section>
 
-  <section class="order-pane" id="pane-governor" hidden>
+  <section class="order-pane" id="pane-governor" role="tabpanel" hidden>
    <div id="governor" class="anchor"></div>
    <h2>Private governor</h2>
-   <p class="pane-sub">Proposal: fund the confidential grants round. Vote weight sealed; only totals open at close. <span class="tag">FHE contract live</span></p>
+   <p class="pane-sub">Proposal: fund the confidential grants round. Vote weight sealed; only totals open at close. Demo tally starts from 45 for / 30 against already sealed. <span class="tag">FHE contract live · browser demo</span></p>
    <label>Your vote weight <span class="unit">encrypted</span><input id="voteWeight" type="number" inputmode="decimal" min="1" step="any" value="120" autocomplete="off"></label>
    <div class="row"><button type="button" class="btn btn-green" id="voteFor">Vote for</button><button type="button" class="btn btn-red" id="voteAgainst">Vote against</button></div>
    <button type="button" class="btn btn-yellow wide" id="tallyVotes">Close &amp; tally</button>
@@ -256,4 +257,4 @@
  <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
 </footer>
 <nav class="bottom" aria-label="Mobile"><a href="#trade">Trade</a><a href="#auction">Auction</a><a href="#demo">Demo</a><a href="#leakage">Leakage</a></nav>
-<script src="app.js?v=10"></script></body></html>
+<script src="app.js?v=11"></script></body></html>

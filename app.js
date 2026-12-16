@@ -23,52 +23,64 @@ function renderBids(){
   $("bidderCount").textContent=closed?bids.length+" bidders":bids.length+" sealed";
 }
 renderBids();
+let auctionExpired=false;
 $("sealBid").onclick=()=>{
-  if(closed){$("bidOut").textContent="This auction is settled. Reload the page to run it again.";return}
-  if(sealed){$("bidOut").textContent="Your bid is already sealed and cannot be edited — that is the point of sealing it.";return}
+  if(closed){$("bidOut").textContent="This auction is settled. Reload the page to run it again.";return false}
+  if(auctionExpired){$("bidOut").textContent="Bidding has closed. Settle the auction to open the winning result.";return false}
+  if(sealed){$("bidOut").textContent="Your bid is already sealed and cannot be edited — that is the point of sealing it.";return false}
   const v=positive("bid",0,5000);
-  if(v===null){$("bidOut").textContent=Number($("bid").value)>5000?"Bid exceeds the 5,000 cUSDT uniform deposit cap. Lower it to 5,000 or less so the deposit cannot leak your bid.":"Enter a bid above zero, up to the 5,000 cUSDT cap.";return}
+  if(v===null){$("bidOut").textContent=Number($("bid").value)>5000?"Bid exceeds the 5,000 cUSDT uniform deposit cap. Lower it to 5,000 or less so the deposit cannot leak your bid.":"Enter a bid above zero, up to the 5,000 cUSDT cap.";return false}
   bids.push({who:"You",amt:v});sealed=true;
   $("bid").disabled=true;$("sealBid").disabled=true;$("sealBid").textContent="Bid sealed";
   $("bidOut").textContent="Bid sealed — nobody can read it, including us. The 5,000 cUSDT deposit cap is uniform and does not reveal your bid.";
-  renderBids();
+  document.querySelectorAll(".pct-row button").forEach(b=>b.disabled=true);
+  renderBids();return true;
 };
+document.querySelectorAll(".pct-row button").forEach(b=>b.onclick=()=>{
+  if(sealed||closed||auctionExpired)return;
+  $("bid").value=String(5000*Number(b.dataset.pct)/100);
+  $("bid").setAttribute("aria-invalid","false");$("bid").focus();
+});
 $("closeAuction").onclick=()=>{
-  if(closed)return;closed=true;clearInterval(timer);
+  if(closed)return false;closed=true;clearInterval(timer);
   $("countdown").textContent="00:00:00";
   $("livePill").innerHTML="<i></i>Settled";
   const w=bids.reduce((a,b)=>b.amt>a.amt?b:a);
   const tie=bids.filter(b=>b.amt===w.amt).length>1;
   $("sealBid").disabled=true;$("bid").disabled=true;
+  document.querySelectorAll(".pct-row button").forEach(b=>b.disabled=true);
   $("closeAuction").disabled=true;$("closeAuction").textContent="Auction settled";
   if(w.amt<RESERVE){renderBids();
     $("auctionOut").textContent="No sale: the highest bid stayed below the hidden reserve. Every bid remains sealed and all deposits refund automatically.";
-    return}
+    return true}
   w.winner=true;renderBids();
   $("auctionOut").textContent=`Settled: ${w.who} ${w.who==="You"?"win":"wins"} at ${fmt(w.amt)} cUSDT${tie?" (tie broken by earliest sealed bid)":""}. Reserve check passed on ciphertext. Every losing bid stays sealed forever; refunds are automatic.`;
+  return true;
 };
 $("checkStop").onclick=()=>{
   const s=positive("stop",0,1e7),t=positive("twap",0,1e7),sz=positive("stopSize",0,1e9);
-  if(s===null||t===null||sz===null){$("stopOut").textContent="Enter a trigger price, a current TWAP and a sell amount — all above zero, within sane bounds.";return}
-  $("twapDisplay").textContent=fmt(t);
+  if(s===null||t===null||sz===null){$("stopOut").textContent="Enter a trigger price, a current TWAP and a sell amount — all above zero, within sane bounds.";return false}
   $("stopOut").textContent=t<=s
     ?`Triggered: TWAP crossed your confidential stop. Your sealed sell amount (${fmt(sz)} BNB) opens for execution; the exact threshold never does.`
     :"Armed. TWAP is above your confidential stop — hunters see the TWAP, never your level or size.";
+  return true;
 };
 $("otcCheck").onclick=()=>{
   const a=positive("otcSize",0,1e12),b=positive("otcQuote",0,1e12),
         lim=positive("otcLimit",0,1e7),pr=positive("otcPrice",0,1e7);
-  if(a===null||b===null||lim===null||pr===null){$("otcOut").textContent="Enter both sizes and both prices above zero — empty orders cannot match.";return}
+  if(a===null||b===null||lim===null||pr===null){$("otcOut").textContent="Enter both sizes and both prices above zero — empty orders cannot match.";return false}
   $("otcOut").textContent=(a===b&&pr<=lim)
     ?"Match found on ciphertext: sizes equal and the counterparty price is within your hidden limit. Neither order was shown to the market; escrow settles both sides."
     :"No match. Neither size nor price was revealed to the other side.";
+  return true;
 };
 $("capCheck").onclick=()=>{
   const v=positive("prop",0,1e12);
-  if(v===null){$("capOut").textContent="Enter a proposal amount above zero, within sane bounds.";return}
+  if(v===null){$("capOut").textContent="Enter a proposal amount above zero, within sane bounds.";return false}
   $("capOut").textContent=v<=20000
     ?"Within cap. The contract published one bit; budget and amount stayed encrypted."
     :"Above cap. One bit published; neither number was revealed.";
+  return true;
 };
 const steps=["Send encrypted bids — amounts never leave ciphertext","Contract evaluates bids with Zama FHE on BSC testnet","Auction closes at the fixed deadline","Only the winning result is opened","Settlement pays the seller, refunds losers automatically","Losing bids remain sealed forever — this is the proof"];
 let step=0;
@@ -102,7 +114,12 @@ $("connect").onclick=async()=>{
     if(chain!=="0x61"){
       try{await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});
           chain=await window.ethereum.request({method:"eth_chainId"})}
-      catch(e){/* reported below */}
+      catch(e){
+        if(e&&e.code===4902){try{
+          await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x61",chainName:"BNB Smart Chain Testnet",nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],blockExplorerUrls:["https://testnet.bscscan.com"]}]});
+          chain=await window.ethereum.request({method:"eth_chainId"});
+        }catch(_){/* reported below */}}
+      }
     }
     connectedAccount=accounts[0];
     btn.textContent=accounts[0].slice(0,6)+"…"+accounts[0].slice(-4);
@@ -125,7 +142,7 @@ if(window.ethereum&&window.ethereum.on){
   });
 }
 /* Live BNB terminal: real Binance OHLC klines + order-book depth */
-let liveTwap=null;
+let liveTwap=null,chartSymbol="BNBUSDT",chartTf="1h",chartSeq=0;
 const NS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
 function renderCandles(candles){
@@ -134,8 +151,10 @@ function renderCandles(candles){
   const pad=(hi-lo)*0.08||1,y=v=>top+(hi+pad-v)/(hi-lo+2*pad)*(bottom-top);
   const grid=$("chartGrid"),labels=$("chartLabels"),g=$("candles");
   grid.replaceChildren();labels.replaceChildren();g.replaceChildren();
+  const lastC=candles[candles.length-1].c;
   [hi,(hi+lo)/2,lo].forEach(v=>{
     grid.append(svgEl("line",{x1:0,x2:W,y1:y(v),y2:y(v),class:"grid"}));
+    if(Math.abs(y(v)-y(lastC))<14)return;
     const t=svgEl("text",{x:W+10,y:y(v)+4});t.textContent=v.toFixed(1);labels.append(t);
   });
   const step=W/candles.length,bw=Math.max(3,step*0.62);
@@ -145,11 +164,12 @@ function renderCandles(candles){
     const y1=y(Math.max(c.o,c.c)),y2=y(Math.min(c.o,c.c));
     g.append(svgEl("rect",{x:x-bw/2,y:y1,width:bw,height:Math.max(1.5,y2-y1),class:up?"candle-up":"candle-down"}));
   });
-  const last=candles[candles.length-1].c,ll=$("lastPriceLine");
+  const last=candles[candles.length-1].c,ll=$("lastPriceLine");ll.hidden=false;
   ll.setAttribute("y1",y(last));ll.setAttribute("y2",y(last));
   const lt=svgEl("text",{x:W+10,y:y(last)+4});lt.textContent=last.toFixed(1);labels.append(lt);
 }
 function renderBook(bids,asks){
+  if(!bids.length||!asks.length){$("obAsks").innerHTML='<p class="ob-empty">Order book unavailable right now.</p>';$("obBids").innerHTML="";$("obMid").textContent="—";$("obSpread").textContent="spread —";return}
   const rows=(list,cls)=>list.slice(0,8).map(([p,q])=>{
     const max=Math.max(...list.slice(0,8).map(r=>Number(r[1])));
     return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${Number(p).toFixed(2)}</span><span>${Number(q).toFixed(3)}</span></div>`;
@@ -161,42 +181,53 @@ function renderBook(bids,asks){
   $("obSpread").textContent=`spread ${(ask-bid).toFixed(2)}`;
 }
 async function loadChart(){
+  const seq=++chartSeq,sym=chartSymbol,tf=chartTf;
   try{
     const [kr,dr]=await Promise.all([
-      fetch("https://data-api.binance.vision/api/v3/klines?symbol=BNBUSDT&interval=1h&limit=48"),
-      fetch("https://data-api.binance.vision/api/v3/depth?symbol=BNBUSDT&limit=10")
+      fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${tf}&limit=48`),
+      fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${sym}&limit=10`)
     ]);
+    if(seq!==chartSeq)return;
     if(!kr.ok)throw new Error(kr.status);
     const raw=await kr.json();
+    if(!Array.isArray(raw)||!raw.length)throw new Error("empty");
     const candles=raw.map(c=>({o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5]}));
     const closes=candles.map(c=>c.c),last=closes[closes.length-1],c0=candles[candles.length-1];
     liveTwap=closes.reduce((a,b)=>a+b,0)/closes.length;
     renderCandles(candles);
-    if(dr.ok){const d=await dr.json();renderBook(d.bids,d.asks)}
+    if(dr.ok){const d=await dr.json();renderBook(d.bids||[],d.asks||[])}else renderBook([],[]);
     const chg=(last/candles[0].o-1)*100;
     $("twapDisplay").textContent=last.toFixed(2);
     $("twapDisplay").style.color=chg>=0?"#0ecb81":"#f6465d";
-    $("termChange").textContent=`48h ${chg>=0?"+":""}${chg.toFixed(2)}%`;
+    const period=`48 × ${tf}`;
+    $("termChange").textContent=`${period} ${chg>=0?"+":""}${chg.toFixed(2)}%`;
+    $("statHighLabel").textContent=`High · ${period}`;$("statLowLabel").textContent=`Low · ${period}`;
     $("termChange").style.color=chg>=0?"#0ecb81":"#f6465d";
     $("statHigh").textContent=Math.max(...candles.map(c=>c.h)).toFixed(2);
     $("statLow").textContent=Math.min(...candles.map(c=>c.l)).toFixed(2);
     $("statTwap").textContent=liveTwap.toFixed(2);
-    $("statVol").textContent=Math.round(candles.reduce((a,c)=>a+c.v,0)).toLocaleString()+" BNB";
-    $("ohlcLine").innerHTML=`1h&nbsp; O <b>${c0.o.toFixed(2)}</b>&nbsp; H <b>${c0.h.toFixed(2)}</b>&nbsp; L <b>${c0.l.toFixed(2)}</b>&nbsp; C <b>${c0.c.toFixed(2)}</b>`;
+    $("statVol").textContent=Math.round(candles.reduce((a,c)=>a+c.v,0)).toLocaleString()+" "+sym.replace("USDT","");
+    $("ohlcLine").innerHTML=`${tf}&nbsp; O <b>${c0.o.toFixed(2)}</b>&nbsp; H <b>${c0.h.toFixed(2)}</b>&nbsp; L <b>${c0.l.toFixed(2)}</b>&nbsp; C <b>${c0.c.toFixed(2)}</b>`;
     $("chartSrc").textContent="live · Binance";
-    $("chartMeta").textContent=`48 hourly candles · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
+    $("chartLive").classList.remove("off");$("chartLive").innerHTML="<i></i>Live · Binance";
+    $("chartMeta").textContent=`48 ${tf} candles · updated ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
     if(!$("twap").dataset.touched)$("twap").value=liveTwap.toFixed(2);
     if(!$("stop").dataset.touched)$("stop").value=(last*0.95).toFixed(2);
   }catch(e){
+    if(seq!==chartSeq)return;
     $("chartSrc").textContent="live feed unavailable";
+    $("chartLive").classList.add("off");$("chartLive").innerHTML="<i></i>Feed unavailable";
+    $("lastPriceLine").hidden=true;renderBook([],[]);
     $("chartMeta").textContent="Could not reach Binance public API — enter TWAP manually.";
   }
 }
 loadChart();setInterval(loadChart,60000);
-$("twap").addEventListener("input",e=>{e.target.dataset.touched=1;
-  const v=Number($("twap").value);
-  $("twapDisplay").textContent=Number.isFinite(v)&&v>0?fmt(v):"—";
+document.querySelectorAll(".tf").forEach(b=>b.onclick=()=>{
+  if(chartTf===b.dataset.tf)return;chartTf=b.dataset.tf;
+  document.querySelectorAll(".tf").forEach(x=>x.classList.toggle("on",x===b));
+  loadChart();
 });
+$("twap").addEventListener("input",e=>e.target.dataset.touched=1);
 $("stop").addEventListener("input",e=>e.target.dataset.touched=1);
 /* Enter in a field runs that module's action */
 [["bid","sealBid"],["stop","checkStop"],["twap","checkStop"],["stopSize","checkStop"],["otcSize","otcCheck"],["otcQuote","otcCheck"],["otcLimit","otcCheck"],["otcPrice","otcCheck"],["prop","capCheck"]]
@@ -211,7 +242,11 @@ const timer=setInterval(()=>{
         m=String(Math.floor(remain%3600/60)).padStart(2,"0"),
         s=String(remain%60).padStart(2,"0");
   const el=$("countdown");if(el)el.textContent=`${h}:${m}:${s}`;
-  if(remain===0){clearInterval(timer);const pill=$("livePill");if(pill)pill.innerHTML="<i></i>Closed"}
+  if(remain===0){clearInterval(timer);auctionExpired=true;
+    const pill=$("livePill");if(pill)pill.innerHTML="<i></i>Closed";
+    if(!closed){$("sealBid").disabled=true;$("bid").disabled=true;
+      document.querySelectorAll(".pct-row button").forEach(b=>b.disabled=true);
+      $("bidOut").textContent="Bidding has closed. Settle the auction to open the winning result."}}
 },1000);
 
 /* exchange tabs */
@@ -221,11 +256,21 @@ document.querySelectorAll(".order-tabs button").forEach(btn=>{
     ["auction","shield","otc","treasury","credit","governor"].forEach(t=>$("pane-"+t).hidden=t!==btn.dataset.tab);
   };
 });
-/* anchor links open the matching order tab */
+document.querySelector(".order-tabs").addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const tabs=[...document.querySelectorAll(".order-tabs button")];
+  const i=tabs.indexOf(document.activeElement);if(i<0)return;
+  const next=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length];
+  next.focus();next.click();
+});
+/* anchor links open the matching order tab and scroll its pane into view
+   (the pane may have been hidden when the browser resolved the anchor) */
 function openTabFromHash(){
   const h=location.hash.slice(1);
   const map={auction:"auction",shield:"shield",otc:"otc",treasury:"treasury",credit:"credit",governor:"governor"};
-  if(map[h])document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
+  if(!map[h])return;
+  document.querySelector(`.order-tabs button[data-tab="${map[h]}"]`).click();
+  const pane=$("pane-"+map[h]);pane.scrollIntoView({block:"start",behavior:"instant"});setTimeout(()=>pane.scrollIntoView({block:"start",behavior:"instant"}),60);
 }
 addEventListener("hashchange",openTabFromHash);openTabFromHash();
 /* live markets sidebar */
@@ -235,10 +280,20 @@ async function loadMarkets(){
     const r=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(syms)));
     if(!r.ok)throw new Error(r.status);
     const raw=await r.json();const data=syms.map(sy=>raw.find(d=>d.symbol===sy)).filter(Boolean);
+    if(!data.length)throw new Error("empty");
     $("mktList").innerHTML=data.map(d=>{
       const base=d.symbol.replace("USDT",""),chg=Number(d.priceChangePercent),px=Number(d.lastPrice);
-      return `<li class="${base==="BNB"?"on":""}"><b>${base}<span>/USDT</span></b><span class="p">${px>=100?px.toFixed(2):px.toFixed(4)}</span><span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${chg.toFixed(2)}%</span></li>`;
+      return `<li class="${d.symbol===chartSymbol?"on":""}" data-sym="${d.symbol}" tabindex="0" role="button" aria-label="Show ${base} USDT chart"><b>${base}<span>/USDT</span></b><span class="p">${px>=100?px.toFixed(2):px.toFixed(4)}</span><span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${chg.toFixed(2)}%</span></li>`;
     }).join("");
+    document.querySelectorAll("#mktList li[data-sym]").forEach(li=>{
+      const pick=()=>{if(chartSymbol===li.dataset.sym)return;chartSymbol=li.dataset.sym;
+        $("tickPair").textContent=chartSymbol.replace("USDT","/USDT");
+        delete $("twap").dataset.touched;delete $("stop").dataset.touched;
+        document.querySelectorAll("#mktList li").forEach(x=>x.classList.toggle("on",x===li));
+        loadChart();};
+      li.onclick=pick;
+      li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+    });
   }catch(e){$("mktList").innerHTML='<li class="mkt-loading">Live pairs unavailable</li>'}
 }
 loadMarkets();setInterval(loadMarkets,60000);
@@ -246,11 +301,12 @@ loadMarkets();setInterval(loadMarkets,60000);
 /* ecosystem desks: credit + governor (browser demo mirrors FHE contracts) */
 $("creditCheck").onclick=()=>{
   const c=positive("collateral",0,1e12),d=positive("debt",0,1e12);
-  if(c===null||d===null){$("creditOut").textContent="Enter collateral and debt above zero.";return}
+  if(c===null||d===null){$("creditOut").textContent="Enter collateral and debt above zero.";return false}
   const limit=c*0.7;
   $("creditOut").textContent=d<=limit
     ?`Eligible. Borrow limit ${fmt(limit)} cUSDT opened; your collateral and debt stayed sealed.`
     :`Not eligible at 70% LTV. Only the decision opened — collateral and debt stayed sealed.`;
+  return true;
 };
 let votes={for:0,against:0},voted=false,tallied=false;
 function castVote(support){
@@ -259,33 +315,41 @@ function castVote(support){
   const w=positive("voteWeight",0,1e9);
   if(w===null){$("voteOut").textContent="Enter a vote weight above zero.";return}
   voted=true;votes[support?"for":"against"]+=w;
-  $("voteWeight").disabled=true;
+  $("voteWeight").disabled=true;$("voteFor").disabled=true;$("voteAgainst").disabled=true;
   $("voteOut").textContent="Vote sealed — weight encrypted, tally accumulates on ciphertext. Nobody can read your weight.";
 }
 $("voteFor").onclick=()=>castVote(true);
 $("voteAgainst").onclick=()=>castVote(false);
 $("tallyVotes").onclick=()=>{
-  if(tallied)return;tallied=true;
+  if(tallied)return false;tallied=true;
+  $("voteFor").disabled=true;$("voteAgainst").disabled=true;$("voteWeight").disabled=true;$("tallyVotes").disabled=true;$("tallyVotes").textContent="Tallied";
   const f=votes.for+45,a=votes.against+30;
   $("voteOut").textContent=`Tallied: ${fmt(f)} for, ${fmt(a)} against. Only the totals opened; every individual weight stays sealed.`;
+  return true;
 };
 [["collateral","creditCheck"],["debt","creditCheck"]].forEach(([input,button])=>$(input).addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();$(button).click()}
 }));
 
 /* unified vault activity: local receipts from every desk */
+const receiptSeen=new Set();
 function receipt(desk,text){
+  const key=desk+"|"+text;if(receiptSeen.has(key))return;receiptSeen.add(key);
   const li=document.createElement("li");
-  li.innerHTML=`<b>${desk}</b><span>${text}</span><em>local receipt</em>`;
-  $("activityFeed").prepend(li);
+  const b=document.createElement("b");b.textContent=desk;
+  const s=document.createElement("span");s.textContent=text;
+  const em=document.createElement("em");em.textContent="local receipt";
+  li.append(b,s,em);$("activityFeed").prepend(li);
 }
-const _seal=$("sealBid").onclick;
-$("sealBid").onclick=()=>{_seal();if(sealed)receipt("Auction","Bid sealed under vault identity")};
-const _credit=$("creditCheck").onclick;
-$("creditCheck").onclick=()=>{_credit();receipt("Credit",$("creditOut").textContent.split(".")[0])};
-const _cap=$("capCheck").onclick;
-$("capCheck").onclick=()=>{_cap();receipt("Treasury",$("capOut").textContent.split(".")[0])};
-const _otc=$("otcCheck").onclick;
-$("otcCheck").onclick=()=>{_otc();receipt("OTC",$("otcOut").textContent.split(".")[0])};
-const _stop=$("checkStop").onclick;
-$("checkStop").onclick=()=>{_stop();receipt("WickShield",$("stopOut").textContent.split(".")[0])};
+const firstSentence=t=>t.split(". ")[0].replace(/\.$/,"");
+function wrapReceipt(id,desk,outId,text){
+  const orig=$(id).onclick;
+  $(id).onclick=()=>{if(orig()===true)receipt(desk,text||firstSentence($(outId).textContent))};
+}
+wrapReceipt("sealBid","Auction","bidOut","Bid sealed under vault identity");
+wrapReceipt("closeAuction","Auction","auctionOut");
+wrapReceipt("creditCheck","Credit","creditOut");
+wrapReceipt("capCheck","Treasury","capOut");
+wrapReceipt("otcCheck","OTC","otcOut");
+wrapReceipt("checkStop","WickShield","stopOut");
+wrapReceipt("tallyVotes","Governor","voteOut");
