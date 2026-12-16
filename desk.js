@@ -9,6 +9,9 @@ function positive(id,min=0,max=Infinity){
   return ok?v:null;
 }
 function on(id,fn){const e=$(id);if(e)e.onclick=fn}
+function receipt(desk,text){try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");
+ const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Date.now()});
+ localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}}
 function enter(input,button){const e=$(input);if(e)e.addEventListener("keydown",ev=>{
   if(ev.key==="Enter"){ev.preventDefault();const b=$(button);if(b)b.click()}})}
 
@@ -61,6 +64,7 @@ if($("sealBid")){
     bids.push({who:"You",amt:v});sealed=true;
     $("bid").disabled=true;$("sealBid").disabled=true;$("sealBid").textContent="Bid sealed";
     document.querySelectorAll(".pct-row button").forEach(b=>b.disabled=true);
+    receipt("Auction","Bid sealed under vault identity");
     $("bidOut").textContent="Bid sealed — nobody can read it, including us. The 5,000 cUSDT deposit cap is uniform and does not reveal your bid.";
     render();
   });
@@ -79,7 +83,7 @@ if($("sealBid")){
     if(w.amt<RESERVE){render();
       $("auctionOut").textContent="No sale: the highest bid stayed below the hidden reserve. Every bid remains sealed and all deposits refund automatically.";
       return}
-    w.winner=true;render();
+    w.winner=true;render();receipt("Auction","Auction settled, winner opened, losers sealed");
     $("auctionOut").textContent=`Settled: ${w.who} ${w.who==="You"?"win":"wins"} at ${fmt(w.amt)} cUSDT${tie?" (tie broken by earliest sealed bid)":""}. Reserve check passed on ciphertext. Every losing bid stays sealed forever; refunds are automatic.`;
   });
   enter("bid","sealBid");
@@ -97,6 +101,7 @@ if($("checkStop")){
   on("checkStop",()=>{
     const s=positive("stop",0,1e7),t=positive("twap",0,1e7),sz=positive("stopSize",0,1e9);
     if(s===null||t===null||sz===null){$("stopOut").textContent="Enter a trigger price, a current TWAP and a sell amount — all above zero, within sane bounds.";return}
+    receipt("WickShield",t<=s?"Confidential stop triggered, size opened":"Confidential stop armed");
     $("stopOut").textContent=t<=s
       ?`Triggered: TWAP crossed your confidential stop. Your sealed sell amount (${fmt(sz)} BNB) opens for execution; the exact threshold never does.`
       :"Armed. TWAP is above your confidential stop — hunters see the TWAP, never your level or size.";
@@ -109,6 +114,7 @@ on("otcCheck",()=>{
   const a=positive("otcSize",0,1e12),b=positive("otcQuote",0,1e12),
         lim=positive("otcLimit",0,1e7),pr=positive("otcPrice",0,1e7);
   if(a===null||b===null||lim===null||pr===null){$("otcOut").textContent="Enter both sizes and both prices above zero — empty orders cannot match.";return}
+  receipt("OTC",(a===b&&pr<=lim)?"Block matched on ciphertext":"No match, nothing revealed");
   $("otcOut").textContent=(a===b&&pr<=lim)
     ?"Match found on ciphertext: sizes equal and the counterparty price is within your hidden limit. Neither order was shown to the market; escrow settles both sides."
     :"No match. Neither size nor price was revealed to the other side.";
@@ -119,6 +125,7 @@ enter("otcSize","otcCheck");enter("otcQuote","otcCheck");enter("otcLimit","otcCh
 on("capCheck",()=>{
   const v=positive("prop",0,1e12);
   if(v===null){$("capOut").textContent="Enter a proposal amount above zero, within sane bounds.";return}
+  receipt("Treasury",v<=20000?"Proposal within cap — one bit":"Proposal above cap — one bit");
   $("capOut").textContent=v<=20000
     ?"Within cap. The contract published one bit; budget and amount stayed encrypted."
     :"Above cap. One bit published; neither number was revealed.";
@@ -130,6 +137,7 @@ on("creditCheck",()=>{
   const c=positive("collateral",0,1e12),d=positive("debt",0,1e12);
   if(c===null||d===null){$("creditOut").textContent="Enter collateral and debt above zero.";return}
   const limit=c*0.7;
+  receipt("Credit",d<=limit?"Eligible, borrow limit opened":"Not eligible, decision only opened");
   $("creditOut").textContent=d<=limit
     ?`Eligible. Borrow limit ${fmt(limit)} cUSDT opened; your collateral and debt stayed sealed.`
     :"Not eligible at 70% LTV. Only the decision opened — collateral and debt stayed sealed.";
@@ -144,7 +152,7 @@ if($("voteFor")){
     if(voted){$("voteOut").textContent="Your sealed vote is already in and cannot be changed.";return}
     const w=positive("voteWeight",0,1e9);
     if(w===null){$("voteOut").textContent="Enter a vote weight above zero.";return}
-    voted=true;votes[support?"for":"against"]+=w;
+    voted=true;votes[support?"for":"against"]+=w;receipt("Governor","Sealed vote cast under vault identity");
     $("voteWeight").disabled=true;$("voteFor").disabled=true;$("voteAgainst").disabled=true;
     $("voteOut").textContent="Vote sealed — weight encrypted, tally accumulates on ciphertext. Nobody can read your weight.";
   };
@@ -154,6 +162,19 @@ if($("voteFor")){
     if(tallied)return;tallied=true;
     $("voteFor").disabled=true;$("voteAgainst").disabled=true;$("voteWeight").disabled=true;
     $("tallyVotes").disabled=true;$("tallyVotes").textContent="Tallied";
+    receipt("Governor","Sealed votes tallied, totals opened");
     $("voteOut").textContent=`Tallied: ${fmt(votes.for+45)} for, ${fmt(votes.against+30)} against. Only the totals opened; every individual weight stays sealed.`;
+  });
+}
+
+if(window.ethereum&&window.ethereum.on){
+  window.ethereum.on("accountsChanged",accs=>{
+    connectedAccount=accs&&accs[0]?accs[0]:null;
+    const b=$("connect");if(b)b.textContent=connectedAccount?connectedAccount.slice(0,6)+"…"+connectedAccount.slice(-4):"Connect wallet";
+    const o=$("walletOut");if(o)o.textContent=connectedAccount?"Account switched in wallet.":"Wallet disconnected.";
+  });
+  window.ethereum.on("chainChanged",chain=>{
+    const o=$("walletOut");if(o&&connectedAccount)o.textContent=chain==="0x61"?"Connected on BSC testnet."
+      :"Network changed away from BSC testnet (chain 97).";
   });
 }

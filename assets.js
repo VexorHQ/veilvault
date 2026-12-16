@@ -47,6 +47,7 @@ $("toggleSealed").onclick=()=>setSealed(!sealed);
 async function readBalance(addr){
   const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_getBalance",params:[addr,"latest"]})});
+  if(!r.ok)throw new Error("rpc");
   const j=await r.json();
   if(!j.result)throw new Error("rpc");
   const wei=BigInt(j.result);

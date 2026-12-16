@@ -1,22 +1,43 @@
 const $=id=>document.getElementById(id);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let items=load("vv-activity",[]),alerts=load("vv-alerts",[]),px=null;
-function render(){const q=($("q").value||"").toLowerCase();const f=items.filter(x=>(x.desk+" "+x.text).toLowerCase().includes(q));
-$("list").innerHTML=f.map(x=>`<li><b>${esc(x.desk)}</b> <span>${esc(x.text)}</span> <em>${esc(new Date(x.at).toLocaleString())}</em></li>`).join("");
-$("empty").style.display=f.length?"none":"";$("empty").textContent=items.length?"No receipts match that search.":"No receipts yet. Seal a bid or run a desk on the Trade page, then come back.";}
+const load=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* sanitise stored data: a corrupt/foreign entry must never crash the page */
+let items=load("vv-activity").filter(x=>x&&typeof x==="object"&&typeof x.desk==="string"&&typeof x.text==="string")
+  .map(x=>({desk:x.desk.slice(0,40),text:x.text.slice(0,200),at:Number.isFinite(+x.at)?+x.at:Date.now()}));
+let alerts=load("vv-alerts").filter(a=>a&&typeof a==="object"&&(a.dir==="below"||a.dir==="above")&&Number.isFinite(+a.px)&&+a.px>0)
+  .map(a=>({dir:a.dir,px:+a.px,hit:!!a.hit}));
+let px=null;
+const save=()=>{try{localStorage.setItem("vv-alerts",JSON.stringify(alerts));localStorage.setItem("vv-activity",JSON.stringify(items))}catch(e){}};
+function render(){const q=($("q").value||"").toLowerCase();
+ const f=items.filter(x=>(x.desk+" "+x.text).toLowerCase().includes(q));
+ $("list").innerHTML=f.map(x=>`<li><b>${esc(x.desk)}</b> <span>${esc(x.text)}</span> <em>${esc(new Date(x.at).toLocaleString())}</em></li>`).join("");
+ $("empty").style.display=f.length?"none":"";
+ $("empty").textContent=items.length?"No receipts match that search.":"No receipts yet. Seal a bid or run a desk on the Trade page, then come back.";}
 function renderAlerts(){$("alerts").innerHTML=alerts.map((a,i)=>`<li><b>BNB ${esc(a.dir)} ${esc(a.px)}</b> <span>${a.hit?"Triggered":"Armed"}</span> <button type="button" class="btn btn-ghost" data-i="${i}">Delete</button></li>`).join("");
-document.querySelectorAll("#alerts button").forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.i,1);save();renderAlerts()});}
-const save=()=>{localStorage.setItem("vv-alerts",JSON.stringify(alerts));localStorage.setItem("vv-activity",JSON.stringify(items))};
+ document.querySelectorAll("#alerts button").forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.i,1);save();renderAlerts()});}
 $("q").oninput=render;
-$("clearBtn").onclick=()=>{items=[];save();render()};
-$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:"application/json"}));a.download="veilvault-activity.json";a.click()};
-$("addAlert").onclick=()=>{const v=parseFloat($("alertPx").value);if(!(v>0)){$("alertOut").textContent="Enter a price above zero.";return}
-alerts.push({dir:$("dir").value,px:v,hit:false});save();renderAlerts();$("alertOut").textContent="Alert armed in this browser."};
-async function tick(){try{const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=BNBUSDT");const j=await r.json();px=parseFloat(j.price);
-$("bnbPrice").classList.remove("feed-off");$("bnbPrice").textContent="$"+px.toFixed(2);
-let changed=false;alerts.forEach(a=>{if(!a.hit&&((a.dir==="below"&&px<a.px)||(a.dir==="above"&&px>a.px))){a.hit=true;changed=true;$("alertOut").textContent=`Alert triggered: BNB ${a.dir} ${a.px}, now $${px.toFixed(2)}.`}});
-if(changed){save();renderAlerts()}}catch(e){$("bnbPrice").classList.add("feed-off");$("bnbPrice").textContent="Feed unavailable"}}
-$("connect").onclick=async()=>{if(!window.ethereum){$("walletOut").textContent="No wallet found in this browser.";return}
-try{const a=await ethereum.request({method:"eth_requestAccounts"});$("walletOut").textContent=a[0]?"Connected "+a[0].slice(0,6)+"…"+a[0].slice(-4):""}catch(e){$("walletOut").textContent="Connection rejected."}};
+$("clearBtn").onclick=()=>{items=[];save();render();$("alertOut").textContent="Local receipts cleared."};
+$("exportBtn").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="veilvault-activity.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("addAlert").onclick=()=>{const v=Number($("alertPx").value);
+ if(!Number.isFinite(v)||v<=0||v>1e7){$("alertOut").textContent="Enter a price above zero, within sane bounds.";$("alertPx").setAttribute("aria-invalid","true");return}
+ $("alertPx").setAttribute("aria-invalid","false");
+ alerts.push({dir:$("dir").value==="above"?"above":"below",px:v,hit:false});save();renderAlerts();$("alertOut").textContent="Alert armed in this browser."};
+$("alertPx").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addAlert").click()}});
+async function tick(){try{const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol=BNBUSDT");
+ if(!r.ok)throw new Error(r.status);const j=await r.json();px=Number(j.price);
+ if(!Number.isFinite(px)||px<=0)throw new Error("price");
+ $("bnbPrice").classList.remove("feed-off");$("bnbPrice").textContent="$"+px.toFixed(2);
+ let changed=false;alerts.forEach(a=>{if(!a.hit&&((a.dir==="below"&&px<a.px)||(a.dir==="above"&&px>a.px))){a.hit=true;changed=true;$("alertOut").textContent=`Alert triggered: BNB ${a.dir} ${a.px}, now $${px.toFixed(2)}.`}});
+ if(changed){save();renderAlerts()}}catch(e){$("bnbPrice").classList.add("feed-off");$("bnbPrice").textContent="Feed unavailable"}}
+$("connect").onclick=async()=>{const btn=$("connect");
+ if(!window.ethereum){$("walletOut").textContent="No wallet found in this browser.";return}
+ btn.disabled=true;
+ try{const a=await window.ethereum.request({method:"eth_requestAccounts"});
+  if(!a||!a[0]){$("walletOut").textContent="Wallet returned no account.";return}
+  btn.textContent=a[0].slice(0,6)+"…"+a[0].slice(-4);
+  const chain=await window.ethereum.request({method:"eth_chainId"});
+  $("walletOut").textContent=chain==="0x61"?"Connected on BSC testnet.":"Connected, but not on BSC testnet (chain 97).";
+ }catch(e){$("walletOut").textContent="Connection rejected — nothing was sent."}
+ finally{btn.disabled=false}};
 render();renderAlerts();tick();setInterval(tick,15000);

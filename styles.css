@@ -289,3 +289,13 @@ footer{max-width:1440px;margin:0 auto;padding:24px 20px 96px}
 }
 @media(prefers-reduced-motion:reduce){.skip{transition:none}}
 .bottom a:first-child{color:var(--muted)}.bottom a.on{color:var(--yellow)}
+
+/* v20 bug audit: bottom nav had 6 links in a 5-column grid (wrapped to 2 rows);
+   unify 6 columns, tap targets >=44px */
+@media(max-width:900px){
+ .bottom{grid-template-columns:repeat(6,1fr)}
+ .bottom a{font-size:11px;padding:14px 1px;min-height:48px;display:flex;align-items:center;justify-content:center}
+}
+.topbar nav a{min-height:44px}
+.tick-link{display:inline-flex;align-items:center;min-height:44px}
+footer nav a{padding:4px 8px}

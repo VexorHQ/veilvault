@@ -20,6 +20,7 @@ $("toggleSealed").onclick=()=>{
 async function readBalance(addr){
   const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_getBalance",params:[addr,"latest"]})});
+  if(!r.ok)throw new Error("rpc");
   const j=await r.json();
   if(!j.result)throw new Error("rpc");
   const wei=BigInt(j.result);
@@ -62,7 +63,7 @@ if(window.ethereum&&window.ethereum.on){
     account=accs&&accs[0]?accs[0]:null;
     $("walletAddr").textContent=account?short(account):"Not connected";
     $("connect").textContent=account?short(account):"Connect wallet";
-    if(!account)$("tbnbBal").textContent="—";
+    $("tbnbBal").textContent="—"; /* never show previous account balance */
     $("walletPageOut").textContent=account?"Account switched in wallet. Refresh to read its balance.":"Wallet disconnected. Sealed balances stay sealed.";
   });
   window.ethereum.on("chainChanged",chain=>{

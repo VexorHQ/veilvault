@@ -182,7 +182,7 @@ function renderBook(bids,asks){
     const max=Math.max(...list.slice(0,8).map(r=>Number(r[1])));
     return `<div class="ob-row ${cls}"><i style="width:${(Number(q)/max*100).toFixed(0)}%"></i><span>${fmtPx(Number(p))}</span><span>${fmtQty(Number(q))}</span></div>`;
   }).join("");
-  $("obAsks").innerHTML=rows([...asks].reverse(),"ob-ask");
+  $("obAsks").innerHTML=rows(asks.slice(0,8).reverse(),"ob-ask"); /* best asks, not worst */
   $("obBids").innerHTML=rows(bids,"ob-bid");
   const bid=Number(bids[0][0]),ask=Number(asks[0][0]);
   $("obMid").textContent=fmtPx((bid+ask)/2);
@@ -375,8 +375,10 @@ function openTabFromHash(){
 }
 function syncNav(){
   const h=location.hash||"#trade";
-  document.querySelectorAll(".bottom a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
-  document.querySelectorAll(".topbar nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===h));
+  document.querySelectorAll(".bottom a").forEach(a=>{
+    const href=a.getAttribute("href");
+    a.classList.toggle("on",href===h||(h==="#trade"&&href==="index.html")||href===h.slice(1)+".html");
+  });
 }
 addEventListener("hashchange",()=>{openTabFromHash();syncNav()});openTabFromHash();syncNav();
 /* live markets sidebar */
@@ -389,7 +391,7 @@ async function loadMarkets(){
     if(!data.length)throw new Error("empty");
     $("mktList").innerHTML=data.map(d=>{
       const base=d.symbol.replace("USDT",""),chg=Number(d.priceChangePercent),px=Number(d.lastPrice);
-      return `<li class="${d.symbol===chartSymbol?"on":""}" data-sym="${d.symbol}" tabindex="0" role="button" aria-label="Show ${base} USDT chart"><b>${base}<span>/USDT</span></b><span class="p">${px>=100?px.toFixed(2):px.toFixed(4)}</span><span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${chg.toFixed(2)}%</span></li>`;
+      return `<li class="${d.symbol===chartSymbol?"on":""}" data-sym="${d.symbol}" tabindex="0" role="button" aria-label="Show ${base} USDT chart"><b>${base}<span>/USDT</span></b><span class="p">${fmtPx(px)}</span><span class="${chg>=0?"up":"down"}">${chg>=0?"+":""}${chg.toFixed(2)}%</span></li>`;
     }).join("");
     document.querySelectorAll("#mktList li[data-sym]").forEach(li=>{
       const pick=()=>{if(chartSymbol===li.dataset.sym)return;chartSymbol=li.dataset.sym;
@@ -447,7 +449,7 @@ function receipt(desk,text){
   const b=document.createElement("b");b.textContent=desk;
   const s=document.createElement("span");s.textContent=text;
   const em=document.createElement("em");em.textContent="local receipt";
-  li.append(b,s,em);$("activityFeed").prepend(li);try{const a=JSON.parse(localStorage.getItem("vv-activity")||"[]");a.unshift({desk,text,at:Date.now()});localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}
+  li.append(b,s,em);$("activityFeed").prepend(li);try{const raw=JSON.parse(localStorage.getItem("vv-activity")||"[]");const a=Array.isArray(raw)?raw:[];a.unshift({desk,text,at:Date.now()});localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}
 }
 const firstSentence=t=>t.split(". ")[0].replace(/\.$/,"");
 function wrapReceipt(id,desk,outId,text){
