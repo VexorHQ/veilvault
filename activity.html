@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Activity — VeilVault Exchange</title><meta name="theme-color" content="#0b0e11">
-<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=18"><link rel="stylesheet" href="pages.css?v=18">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=19"><link rel="stylesheet" href="pages.css?v=19">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
 <body><a class="skip" href="#main">Skip to activity</a>
 <header class="topbar"><a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
@@ -11,17 +11,17 @@
 <p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
 <main class="assets-page" id="main">
 <section class="panel"><h1>Your vault activity</h1><p>Local receipts from every desk, stored only in this browser. Amounts you sealed are never written here.</p>
-<label>Search <input id="q" type="search" placeholder="desk or action"></label>
+<div class="activity-tools"><label>Search <input id="q" type="search" placeholder="desk or action"></label>
 <button class="btn btn-ghost" id="exportBtn" type="button">Export JSON</button>
-<button class="btn btn-ghost" id="clearBtn" type="button">Clear local receipts</button>
-<ul id="list" class="desk-list"></ul><p id="empty">No receipts yet. Seal a bid or run a desk on the Trade page, then come back.</p></section>
+<button class="btn btn-ghost" id="clearBtn" type="button">Clear local receipts</button></div>
+<ul id="list" class="receipt-list"></ul><p id="empty">No receipts yet. Seal a bid or run a desk on the Trade page, then come back.</p></section>
 <section class="panel"><h2>Price alerts</h2><p>Public price, private intent: alerts live in this browser and check the live BNB price. Nothing is posted on-chain.</p>
-<label>Alert when BNB is <select id="dir"><option value="below">below</option><option value="above">above</option></select></label>
+<div class="alert-form"><label>Alert when BNB is <select id="dir"><option value="below">below</option><option value="above">above</option></select></label>
 <label>Price (USDT) <input id="alertPx" type="number" min="0" step="any" inputmode="decimal"></label>
-<button class="btn btn-yellow" id="addAlert" type="button">Add alert</button>
-<ul id="alerts" class="desk-list"></ul><p id="alertOut" role="status" aria-live="polite"></p></section>
+<button class="btn btn-yellow" id="addAlert" type="button">Add alert</button></div>
+<ul id="alerts" class="alert-list"></ul><p id="alertOut" role="status" aria-live="polite"></p></section>
 <section class="panel"><h2>On-chain proof explorer</h2><p>Every desk, verified on BSC testnet. Results opened, inputs stayed sealed.</p>
-<ul class="desk-list">
+<ul class="proof-list">
 <li><b>Auction</b> <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xf2ae9589956aa1b52a3236ae7c4f07c83e88831c">contract ↗</a> <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">settle tx ↗</a></li>
 <li><b>Vault core</b> <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0xcfc2054f0dc5446a35c82a997da3f0eb1bd96b88">registry + audit log ↗</a></li>
 <li><b>WickShield</b> <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/0x69968bbe8962399134eeb6286ee0fa595245c111">contract ↗</a></li>
@@ -32,5 +32,5 @@
 </ul></section>
 <section class="panel"><h2 class="privacy-boundary">Privacy boundary</h2><p><b>Encrypted:</b> your sealed amounts, triggers, limits, weights. <b>Public:</b> prices, wallet address, timing, opened results. Receipts and alerts never leave this browser.</p></section>
 </main>
-<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html">Assets</a><a href="wallet.html">Wallet</a></nav>
-<script src="activity.js?v=18"></script></body></html>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="assets.html">Assets</a><a href="wallet.html">Wallet</a><a href="activity.html" class="on" aria-current="page">Activity</a></nav>
+<script src="activity.js?v=19"></script></body></html>

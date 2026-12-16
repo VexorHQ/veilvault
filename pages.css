@@ -81,3 +81,27 @@
  .ov-grid b{font-size:13.5px}
 }
 @media(max-width:340px){.ov-grid{grid-template-columns:1fr}}
+
+/* v19 activity page: proof/receipt/alert lists must not inherit desk-nav grid */
+.proof-list,.receipt-list,.alert-list{list-style:none;padding:0;margin:10px 0 0}
+.proof-list li,.receipt-list li,.alert-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid var(--line)}
+.proof-list li:last-child,.receipt-list li:last-child,.alert-list li:last-child{border-bottom:0}
+.proof-list b{flex:1 1 130px;font-size:13.5px}
+.proof-list a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px;color:var(--yellow);font-weight:600;font-size:12.5px;background:var(--panel2)}
+.proof-list a:active{transform:scale(.97)}
+.receipt-list b{font-size:13px}
+.receipt-list span{color:var(--muted);flex:1 1 160px}
+.receipt-list em{font-style:normal;color:var(--faint);font-size:12px}
+.alert-list b{flex:1 1 150px;font-size:13.5px}
+.alert-list span{color:var(--yellow);font-weight:600;font-size:12.5px}
+.alert-list button{min-height:44px;padding:8px 14px}
+.activity-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.activity-tools label{flex:1 1 200px;margin:0}
+.activity-tools .btn{min-height:48px}
+.alert-form{display:grid;gap:10px;margin-top:12px}
+.alert-form label{margin:0}
+.alert-form select{margin-top:6px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:inherit;padding:10px 12px;font:500 16px Inter,sans-serif}
+.alert-form .btn{min-height:48px;justify-self:start;padding:10px 22px}
+.tick-last strong.feed-off{font-size:14px;color:var(--muted);font-weight:600}
+@media(max-width:520px){.proof-list b{flex-basis:100%}.activity-tools .btn{flex:1 1 0}}
+@media(max-width:520px){.activity-tools label{flex-basis:100%}}
