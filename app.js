@@ -447,7 +447,7 @@ function receipt(desk,text){
   const b=document.createElement("b");b.textContent=desk;
   const s=document.createElement("span");s.textContent=text;
   const em=document.createElement("em");em.textContent="local receipt";
-  li.append(b,s,em);$("activityFeed").prepend(li);
+  li.append(b,s,em);$("activityFeed").prepend(li);try{const a=JSON.parse(localStorage.getItem("vv-activity")||"[]");a.unshift({desk,text,at:Date.now()});localStorage.setItem("vv-activity",JSON.stringify(a.slice(0,100)))}catch(e){}
 }
 const firstSentence=t=>t.split(". ")[0].replace(/\.$/,"");
 function wrapReceipt(id,desk,outId,text){

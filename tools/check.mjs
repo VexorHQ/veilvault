@@ -1,12 +1,12 @@
 // Static site check: pages, links, version, no gradient, privacy boundary.
 import {readFileSync,existsSync} from 'node:fs';
-const pages=['index','auction','shield','otc','treasury','credit','governor','wallet','assets'];
+const pages=['index','auction','shield','otc','treasury','credit','governor','wallet','assets','activity'];
 let fail=0;
 for(const p of pages){
  const f=new URL(`../${p}.html`,import.meta.url);
  if(!existsSync(f)){console.log('MISSING',p);fail++;continue}
  const s=readFileSync(f,'utf8');
- for(const need of ['v=17','skip','id="main"','Connect wallet','bottom']){
+ for(const need of ['v=18','skip','id="main"','Connect wallet','bottom']){
   if(!s.includes(need)){console.log(p,'missing',need);fail++}
  }
  if(p!=='index'&&!s.includes('privacy-boundary')){console.log(p,'missing privacy-boundary');fail++}
@@ -16,5 +16,5 @@ for(const p of pages){
 }
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 if(/linear-gradient|radial-gradient/.test(css)){console.log('gradient found');fail++}
-console.log(fail?`FAIL ${fail}`:'PASS 9 pages, links, v17, no gradient, privacy boundary');
+console.log(fail?`FAIL ${fail}`:'PASS 10 pages, links, v18, no gradient, privacy boundary');
 process.exit(fail?1:0);
