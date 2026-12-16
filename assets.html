@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assets — VeilVault Exchange</title>
+<meta name="description" content="Your VeilVault assets: public tBNB beside sealed confidential balances and desk positions. Prices are public, amounts stay sealed. Zama FHE on BNB Smart Chain testnet.">
+<meta name="theme-color" content="#0b0e11"><meta property="og:title" content="Assets — VeilVault Exchange"><meta property="og:description" content="Public prices, sealed amounts. Your assets across six confidential desks."><meta property="og:type" content="website">
+<link rel="icon" href="veil-logo-v3.svg"><link rel="stylesheet" href="styles.css?v=17"><link rel="stylesheet" href="pages.css?v=17">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></head>
+<body>
+<a class="skip" href="#main">Skip to assets</a>
+<header class="topbar">
+ <a class="brand" href="index.html"><img src="veil-logo-v3.svg" alt="" width="28" height="28"><span>Veil<b>Vault</b></span></a>
+ <nav aria-label="Desks"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="assets.html" class="on" aria-current="page">Assets</a><a href="index.html#leakage">Leakage</a></nav>
+ <span class="netpill"><i></i>BSC testnet</span>
+ <button type="button" class="btn btn-yellow" id="connect">Connect wallet</button>
+</header>
+<div class="tickerbar" aria-label="Assets status">
+ <div class="tick-pair"><strong>Assets</strong><small>overview · one vault</small></div>
+ <div class="tick-last"><strong class="yellow" id="bnbPrice">—</strong><small>BNB/USDT · public price</small></div>
+ <dl class="tick-stats">
+  <div><dt>24h change</dt><dd id="bnbChange">—</dd></div>
+  <div><dt>Network</dt><dd>BSC testnet · 97</dd></div>
+  <div class="tick-hide"><dt>Confidential</dt><dd><span class="live"><i></i>Zama FHE · euint64</span></dd></div>
+ </dl>
+</div>
+<p class="wallet-out" id="walletOut" role="status" aria-live="polite"></p>
+<main class="assets-page" id="main">
+ <section class="panel assets-overview" aria-label="Portfolio overview">
+  <div class="ov-head">
+   <div>
+    <p class="ov-label">Estimated balance <button type="button" class="eye-btn" id="toggleSealed" aria-pressed="false" aria-label="Open sealed balances">Open sealed</button></p>
+    <h1 class="ov-total" id="ovTotal">Private</h1>
+    <p class="ov-sub" id="ovSub">Sealed balances are never totalled in public. Connect to read your public tBNB; confidential amounts stay sealed until you open them.</p>
+   </div>
+   <div class="ov-actions" role="group" aria-label="Asset actions">
+    <button type="button" class="btn btn-yellow" data-action="deposit">Deposit</button>
+    <button type="button" class="btn btn-ghost" data-action="withdraw">Withdraw</button>
+    <button type="button" class="btn btn-ghost" data-action="transfer">Transfer</button>
+    <a class="btn btn-ghost" href="index.html">Trade</a>
+   </div>
+  </div>
+  <div class="ov-grid">
+   <div><span>Account</span><b id="walletAddr">Not connected</b></div>
+   <div><span>Public · tBNB</span><b id="tbnbBal">—</b></div>
+   <div><span>Public value</span><b id="tbnbValue">—</b></div>
+   <div><span>Confidential · cUSDT</span><b class="yellow" id="cusdtBal">Sealed</b></div>
+   <div><span>Desk positions</span><b class="yellow" id="posBal">Sealed · 6 desks</b></div>
+   <div><span>Allocation</span><b>Not computable while sealed</b></div>
+  </div>
+  <div class="action-panel" id="actionPanel" hidden>
+   <h2 id="actionTitle">Deposit</h2>
+   <p id="actionBody"></p>
+   <div class="action-row">
+    <code class="mono addr-box" id="addrBox" hidden></code>
+    <button type="button" class="btn btn-yellow" id="copyAddr" hidden>Copy address</button>
+    <a class="btn btn-ghost" id="faucetLink" target="_blank" rel="noopener" href="https://www.bnbchain.org/en/testnet-faucet" hidden>Get testnet tBNB ↗</a>
+   </div>
+  </div>
+  <p class="out" id="assetsOut" role="status" aria-live="polite"></p>
+ </section>
+
+ <section class="panel" aria-label="Asset list">
+  <div class="panel-head"><span>Assets</span><span class="tag">Prices public · amounts sealed</span></div>
+  <div class="asset-tools">
+   <label class="asset-search"><span class="sr-only">Search assets</span><input type="search" id="assetSearch" placeholder="Search assets" autocomplete="off"></label>
+   <div class="filter-chips" role="group" aria-label="Filter assets">
+    <button type="button" class="chip on" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="chip" data-filter="public" aria-pressed="false">Public</button>
+    <button type="button" class="chip" data-filter="confidential" aria-pressed="false">Confidential</button>
+   </div>
+  </div>
+  <div class="table-wrap"><table class="assets-table">
+   <thead><tr><th>Asset</th><th>Network</th><th>Price</th><th>Available</th><th>In desks</th><th>Total</th><th>Visibility</th><th></th></tr></thead>
+   <tbody id="assetRows">
+    <tr data-kind="public" data-name="tbnb bnb testnet gas">
+     <td><span class="coin coin-bnb" aria-hidden="true">B</span><strong>tBNB</strong><small class="asset-name">BNB Smart Chain testnet</small></td>
+     <td>BSC testnet</td><td class="mono" id="rowBnbPrice">—</td>
+     <td class="mono" id="rowTbnbAvail">—</td><td class="mono">0.001 / bid deposit</td><td class="mono" id="rowTbnbTotal">—</td>
+     <td><span class="vis vis-public">Public</span></td><td><a href="wallet.html">Wallet →</a></td></tr>
+    <tr data-kind="confidential" data-name="cusdt confidential usdt erc-7984 sealed">
+     <td><span class="coin coin-cusdt" aria-hidden="true">c</span><strong>cUSDT</strong><small class="asset-name">Confidential USDT · ERC-7984 style</small></td>
+     <td>BSC testnet</td><td class="mono">$1.00</td>
+     <td><span class="redact" role="img" aria-label="sealed amount"></span></td>
+     <td><span class="redact" role="img" aria-label="sealed amount"></span></td>
+     <td><span class="redact" role="img" aria-label="sealed amount"></span></td>
+     <td><span class="vis vis-sealed">Sealed</span></td><td><a href="auction.html">Use →</a></td></tr>
+   </tbody></table></div>
+  <p class="small asset-note" id="assetEmpty" hidden>No asset matches that search.</p>
+  <p class="small asset-note">Honest state: tBNB is read live from BSC testnet after you connect. cUSDT has no escrow in this demo mirror yet, so its amount is shown sealed — never invented.</p>
+ </section>
+
+ <div class="assets-cols">
+  <section class="panel" aria-label="Positions by desk">
+   <div class="panel-head"><span>Positions by desk</span><span class="tag">One vault identity</span></div>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Desk</th><th>Position</th><th>Opens when</th><th></th></tr></thead>
+    <tbody>
+     <tr><td><strong>Auction</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>Winner at settle</td><td><a href="auction.html">Open →</a></td></tr>
+     <tr><td><strong>WickShield</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>Trigger fires</td><td><a href="shield.html">Open →</a></td></tr>
+     <tr><td><strong>OTC</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>Match settles</td><td><a href="otc.html">Open →</a></td></tr>
+     <tr><td><strong>Treasury</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>One bit only</td><td><a href="treasury.html">Open →</a></td></tr>
+     <tr><td><strong>Credit</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>Eligibility result</td><td><a href="credit.html">Open →</a></td></tr>
+     <tr><td><strong>Governor</strong></td><td><span class="redact" role="img" aria-label="sealed"></span></td><td>Tally at close</td><td><a href="governor.html">Open →</a></td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="panel" aria-label="Recent activity">
+   <div class="panel-head"><span>Recent settlements</span><span class="tag">Proof, not your activity</span></div>
+   <ul class="feed assets-feed">
+    <li><b>Auction</b><span>Settled · winning bid opened, losing bids sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xbd3764087cb01cb6faf2564adad1d35c6d96f7d7813fe7a2f5043d5e388b1986">Tx ↗</a></li>
+    <li><b>WickShield</b><span>Executed · size opened, trigger never opened</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x791dd7315a0f54b1f3811fcfbc7ab6b952031e0dd6ab20c064a453360d5d6f7a">Tx ↗</a></li>
+    <li><b>OTC</b><span>Settled · matched size opened, limits sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x0685efda8951e8d7b1b90ff8c399632730c87682c3b91045c7e6f1bf1230ab98">Tx ↗</a></li>
+    <li><b>Credit</b><span>Decided · eligible, collateral sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0xdda8731aab3973242ca0ec7bbfc2bf43f130a27d558cc2b646ff6b1cca8bed0d">Tx ↗</a></li>
+    <li><b>Governor</b><span>Tally opened · individual weights sealed</span><a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/0x2aef6f05527f419968f4c09557b462b70505cae1dc18999c71c88cc9559dbae0">Tx ↗</a></li>
+   </ul>
+  </section>
+ </div>
+
+ <section class="panel" aria-label="Privacy boundary">
+  <div class="panel-head"><span>Privacy boundary</span><span class="tag">What each label means</span></div>
+  <div class="privacy-boundary"><div class="sealed"><h3>Encrypted</h3><p>cUSDT amount, desk positions, bid / trigger / limit / cap values — computed on ciphertext, opened only as the result each desk promises.</p></div><div class="public"><h3>Public on-chain</h3><p>Wallet address, tBNB balance, BNB price, timing, uniform deposit cap, settlement results. Sealed never means invisible: the transaction exists, the amount does not leak.</p></div></div>
+ </section>
+</main>
+<footer>
+ <span><img src="veil-logo-v3.svg" alt="" width="20" height="20"> VeilVault Exchange · BNB Chain Privacy Hackathon, Zama track</span>
+ <nav><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">WickShield</a><a href="otc.html">OTC</a><a href="treasury.html">Treasury</a><a href="credit.html">Credit</a><a href="governor.html">Governor</a><a href="wallet.html">Wallet</a><a href="assets.html" class="on" aria-current="page">Assets</a><a href="index.html#leakage">Leakage</a><a target="_blank" rel="noopener" href="https://github.com/VexorHQ/veilvault">Repository</a></nav>
+ <span>Testnet only. Simulated liquidity is labelled. Not financial advice.</span>
+</footer>
+<nav class="bottom" aria-label="Mobile"><a href="index.html">Trade</a><a href="auction.html">Auction</a><a href="shield.html">Shield</a><a href="assets.html" class="on">Assets</a><a href="wallet.html">Wallet</a></nav>
+<script src="assets.js?v=17"></script></body></html>

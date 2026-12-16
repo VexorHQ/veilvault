@@ -42,3 +42,12 @@ Honest limits: governor vote direction is public calldata (weight sealed); credi
 RPC, confidential cUSDT/desk balances sealed by default with owner-only open toggle.
 Honest state: no cUSDT escrow yet, so opening shows the sealed state, never an
 invented amount. Static check: `node tools/check.mjs`. Submission pack: `SUBMISSION.md`.
+
+## Assets page (v17)
+`assets.html`: exchange-style assets overview — estimated balance stays
+"Private" while sealed, live BNB/USDT public price (Binance, 15s refresh),
+asset list with search + public/confidential filter (tBNB public read from
+chain after connect, cUSDT sealed), positions by desk, recent settlement
+proof txs, deposit (own address + official testnet faucet) / withdraw /
+transfer with honest testnet states. Allocation is labelled not computable
+while sealed instead of inventing proportions.
